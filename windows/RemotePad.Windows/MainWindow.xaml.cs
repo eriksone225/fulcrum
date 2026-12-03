@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Button = System.Windows.Controls.Button;
 using Microsoft.Win32;
 using QRCoder;
 using RemotePad.Core.Networking;
