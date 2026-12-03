@@ -321,8 +321,10 @@ public partial class MainWindow : Window
         var probe = ViGEmGamepadBackend.CreateBestAvailable();
         if (probe.IsDriverAvailable)
         {
-            _backend.Dispose();
+            var previous = _backend;
+            _engine.SwapBackend(probe);
             _backend = probe;
+            previous.Dispose();
         }
         else
         {

@@ -50,7 +50,8 @@ public sealed class ReceiverEngine : IDisposable
     }
 
     private readonly ReceiverDatabase _db;
-    private readonly IVirtualGamepadBackend _backend;
+    private IVirtualGamepadBackend _backend;
+    private readonly object _backendLock = new();
     private readonly ConcurrentDictionary<int, ActiveSlotState> _slots = new();
     private readonly string _hostId = Environment.MachineName + "-" + RandomNumberGenerator.GetHexString(6);
 
@@ -84,6 +85,26 @@ public sealed class ReceiverEngine : IDisposable
         RandomNumberGenerator.GetInt32(100000, 999999).ToString();
 
     public void RegeneratePin() => PairingPin = GeneratePin();
+
+    public void SwapBackend(IVirtualGamepadBackend newBackend)
+    {
+        lock (_backendLock)
+        {
+            if (ReferenceEquals(_backend, newBackend)) return;
+            var old = _backend;
+            old.RumbleReceived -= OnBackendRumble;
+            foreach (var st in _slots.Values)
+            {
+                try { old.UnplugSlot(st.Slot); } catch { /* ignore */ }
+            }
+            _backend = newBackend;
+            _backend.RumbleReceived += OnBackendRumble;
+            foreach (var st in _slots.Values)
+            {
+                _backend.PlugSlot(st.Slot, st.EmulationMode);
+            }
+        }
+    }
 
     public void Start(int tcpPort = 47901, int udpPort = 47902, int discoveryPort = 47900)
     {
@@ -347,7 +368,11 @@ public sealed class ReceiverEngine : IDisposable
             NotifySlotsChanged();
         }
 
-        if (req.ClientTsMs is { } cts)
+        if (req.PingMs is { } reportedPing)
+        {
+            state.PingMs = Math.Clamp(reportedPing, 0, 999);
+        }
+        else if (req.ClientTsMs is { } cts)
         {
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var diff = Math.Abs(nowMs - cts);

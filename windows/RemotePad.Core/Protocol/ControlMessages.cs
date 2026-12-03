@@ -31,6 +31,7 @@ public sealed class ControlRequest
     [JsonPropertyName("transport")] public string? Transport { get; set; }
     [JsonPropertyName("session_id")] public string? SessionId { get; set; }
     [JsonPropertyName("client_ts_ms")] public long? ClientTsMs { get; set; }
+    [JsonPropertyName("ping_ms")] public int? PingMs { get; set; }
     [JsonPropertyName("emulation_mode")] public string? EmulationMode { get; set; }
     [JsonPropertyName("gyro_enabled")] public bool? GyroEnabled { get; set; }
     [JsonPropertyName("reason")] public string? Reason { get; set; }
