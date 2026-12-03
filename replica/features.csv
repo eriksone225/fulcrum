@@ -1,28 +1,28 @@
 feature,area,priority,original,clone,notes
-Emulate virtual Xbox 360 controller on Windows (XInput),pc receiver,must,yes,no,Uses ViGEmBus or equivalent virtual controller driver
-Auto-discover Windows PC receiver on local Wi-Fi,connection,must,yes,no,LAN broadcast / mDNS discovery
-Connect via QR code or manual IP and port over Wi-Fi,connection,must,yes,no,Fallback when LAN discovery is blocked
-Connect Android phone to Windows PC over USB,connection,must,yes,no,Low-latency wired bridge (ADB forward or USB accessory)
-Standard touch gamepad layout with multi-touch support,gameplay,must,yes,no,Dual sticks D-pad ABXY LB/RB LT/RT Start/Back/Guide
-Low-latency real-time input streaming with auto-reconnect,connection,must,yes,no,UDP input frames with sequence ordering and graceful recovery
-Gyroscope tilt-to-steer racing mode with recenter,steering,must,yes,no,Maps phone rotation to analog steering axis
-Built-in controller layout presets,layouts,must,yes,no,Standard Xbox Racing Wheel Retro D-Pad presets
-Custom layout editor (move resize reshape recolor rebind controls),layout editor,must,yes,no,Drag-and-drop canvas with snap grid and property inspector
-Share and import custom layouts via URL link,layouts,must,yes,no,Stateless compressed URL payload or shareable link
-Windows PC receiver dashboard showing pairing info and connected slots,pc receiver,must,yes,no,Displays LAN IP QR code driver status and active phones
-Support up to 4 simultaneous Android controllers on one PC,pc receiver,should,yes,no,Maps phones to XInput player slots 1-4
-Windows PC live input monitor and controller tester,pc receiver,should,yes,no,Real-time visualization of axes buttons and latency ms
-Windows system tray mode and launch on startup,pc receiver,should,yes,no,Run unobtrusively in background while gaming
-Windows virtual driver and firewall setup wizard,onboarding,should,yes,no,Checks ViGEmBus install and local firewall rule
-Android haptic feedback on touch control presses,settings,should,yes,no,Configurable vibration intensity for tactile feel
-Configurable gyro sensitivity deadzone and steering angle,steering,should,yes,no,Prevents twitchy steering in racing games
-Configurable analog stick deadzone and sensitivity,settings,should,yes,no,Prevents thumbstick drift
-In-game quick overlay to switch layouts or recenter without disconnecting,gameplay,should,yes,no,Compact edge drawer during active play
-Keep screen awake and immersive full-screen landscape lock,gameplay,could,yes,no,Prevents accidental screen sleep or system gesture triggers
-Forward game rumble / force-feedback to Android phone vibration,gameplay,could,yes,no,Bi-directional feedback from virtual Xbox controller
-Optional DualShock 4 virtual controller emulation on Windows,pc receiver,could,yes,no,Alternative to Xbox 360 for games preferring PlayStation prompts
-Per-control opacity and display-cutout safe-area snapping,layout editor,could,yes,no,Handles notched and punch-hole Android screens cleanly
-Extra sim controls (toggle switches and centering sliders),layout editor,could,yes,no,Requested by flight/driving sim users in public reviews
+Emulate virtual Xbox 360 controller on Windows (XInput),pc receiver,must,yes,partial,ViGEmGamepadBackend built with SimulatedGamepadBackend fallback; needs live ViGEmBus driver install test on PC
+Auto-discover Windows PC receiver on local Wi-Fi,connection,must,yes,yes,UDP 47900 LAN discovery client and host listener built
+Connect via QR code or manual IP and port over Wi-Fi,connection,must,yes,partial,Manual IP/PIN and remotepad://pair QR URI parsing built; live camera scanner view deferred
+Connect Android phone to Windows PC over USB,connection,must,yes,partial,Windows adb reverse bridge and Android localhost TCP fallback built; needs real phone USB test
+Standard touch gamepad layout with multi-touch support,gameplay,must,yes,yes,Confirmed Xbox Standard default layout with independent pointerId multi-touch tracking
+Low-latency real-time input streaming with auto-reconnect,connection,must,yes,yes,32B HMAC-authenticated UDP stream with 250ms neutral watchdog verified in xUnit/JUnit
+Gyroscope tilt-to-steer racing mode with recenter,steering,must,yes,partial,SensorManager game-rotation steering and 1-tap recenter built; needs real device gyro test
+Built-in controller layout presets,layouts,must,yes,yes,Xbox Standard default + Racing Wheel (Gyro) + Retro D-Pad seeded in SQLite
+Custom layout editor (move resize reshape recolor rebind controls),layout editor,must,yes,yes,Freeform landscape canvas with snap grid undo/redo and property inspector
+Share and import custom layouts via URL link,layouts,must,yes,yes,Stateless deflate+base64url link and ZXing QR sharing verified by LayoutShareCodecTest
+Windows PC receiver dashboard showing pairing info and connected slots,pc receiver,must,yes,yes,QRCoder pairing card USB bridge status and 4 player slot cards built
+Support up to 4 simultaneous Android controllers on one PC,pc receiver,should,yes,yes,4-slot XInput assignment enforced by SQLite partial unique index and verified in tests
+Windows PC live input monitor and controller tester,pc receiver,should,yes,yes,Real-time stick crosshairs LT/RT bars gyro steer bar and numeric telemetry built
+Windows system tray mode and launch on startup,pc receiver,should,yes,yes,TrayService NotifyIcon context menu and HKCU Run auto-start built
+Windows virtual driver and firewall setup wizard,onboarding,should,yes,yes,ViGEmBus probe release link and netsh Windows Firewall inbound rule setup built
+Android haptic feedback on touch control presses,settings,should,yes,yes,Configurable touch haptics toggle and strength slider
+Configurable gyro sensitivity deadzone and steering angle,steering,should,yes,yes,Configurable in SettingsScreen and applied live in GyroSteeringController
+Configurable analog stick deadzone and sensitivity,settings,should,yes,yes,Configurable in SettingsScreen and applied in GamepadPlayScreen
+In-game quick overlay to switch layouts or recenter without disconnecting,gameplay,should,yes,yes,Translucent QuickMenuOverlay drawer implemented
+Keep screen awake and immersive full-screen landscape lock,gameplay,could,yes,yes,Sensor-landscape lock FLAG_KEEP_SCREEN_ON and transient immersive bars wired in MainActivity
+Forward game rumble / force-feedback to Android phone vibration,gameplay,could,yes,yes,ViGEmBus FeedbackReceived -> TCP rumble event -> Android VibratorManager
+Optional DualShock 4 virtual controller emulation on Windows,pc receiver,could,yes,yes,Supported in ViGEmGamepadBackend and Windows Settings
+Per-control opacity and display-cutout safe-area snapping,layout editor,could,yes,partial,Per-control opacity and edge bounds warning built; cutout-inset snap guide partial
+Extra sim controls (toggle switches and centering sliders),layout editor,could,yes,partial,TOGGLE and SLIDER types exist in schema/editor model; dedicated continuous slider touch track pending
 iOS and iPadOS mobile app,platforms,could,yes,skip,out of scope: Android + Windows PC slice selected
 macOS and Linux PC receiver apps,platforms,could,yes,skip,out of scope: Android + Windows PC slice selected
 Google TV and Android TV client support,platforms,could,yes,skip,out of scope: Android phone/tablet + Windows PC slice selected
