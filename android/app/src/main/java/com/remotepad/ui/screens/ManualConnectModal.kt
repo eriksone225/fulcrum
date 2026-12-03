@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import com.remotepad.design.RemotePadColors
 import com.remotepad.design.RemotePadRadius
 import com.remotepad.design.RemotePadSpace
 import com.remotepad.design.RemotePadType
+import com.remotepad.ui.components.QrCameraScanner
 import com.remotepad.ui.components.RpPrimaryButton
 import com.remotepad.ui.components.RpSecondaryButton
 
@@ -43,17 +46,44 @@ fun ManualConnectModal(
     var port by remember(initialPort) { mutableStateOf(initialPort.toString()) }
     var pin by remember(initialPin) { mutableStateOf(initialPin) }
     var qrUri by remember { mutableStateOf("") }
+    var showScanner by remember { mutableStateOf(false) }
     var errorText by remember(connectionError) { mutableStateOf(connectionError) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(RemotePadColors.Bg)
-            .padding(RemotePadSpace.Space4),
+            .padding(RemotePadSpace.Space4)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(RemotePadSpace.Space3)
     ) {
-        Text("Manual Connect & QR URI (S02)", color = RemotePadColors.Text, fontSize = RemotePadType.XlSize, fontWeight = FontWeight.Bold)
-        Text("Enter the PC Receiver IP, port, and 6-digit pairing PIN shown on Windows, or paste a scanned remotepad://pair link.", color = RemotePadColors.TextMuted, fontSize = RemotePadType.SmSize)
+        Text("Manual Connect & QR Scanner (S02)", color = RemotePadColors.Text, fontSize = RemotePadType.XlSize, fontWeight = FontWeight.Bold)
+        Text("Scan the QR code on RemotePad PC Receiver, enter IP and 6-digit PIN, or paste a remotepad://pair link.", color = RemotePadColors.TextMuted, fontSize = RemotePadType.SmSize)
+
+        RpPrimaryButton(
+            text = if (showScanner) "Close Camera Scanner" else "Scan PC QR Code",
+            onClick = { showScanner = !showScanner },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (showScanner) {
+            QrCameraScanner(
+                onQrScanned = { raw ->
+                    qrUri = raw
+                    PairUriParser.parse(raw).onSuccess { parsed ->
+                        ip = parsed.ip
+                        port = parsed.port.toString()
+                        pin = parsed.pin
+                        errorText = null
+                        showScanner = false
+                        onConnect(parsed.ip, parsed.port, parsed.pin, initialName.ifBlank { parsed.ip })
+                    }.onFailure { err ->
+                        errorText = "Scanned QR invalid: ${err.message}"
+                        showScanner = false
+                    }
+                }
+            )
+        }
 
         OutlinedTextField(
             value = qrUri,

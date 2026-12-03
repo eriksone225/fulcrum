@@ -47,6 +47,7 @@ import com.remotepad.design.RemotePadColors
 import com.remotepad.design.RemotePadRadius
 import com.remotepad.design.RemotePadSpace
 import com.remotepad.design.RemotePadType
+import com.remotepad.ui.components.PlusDpad
 import com.remotepad.ui.components.RpPrimaryButton
 import com.remotepad.ui.components.RpSecondaryButton
 import com.remotepad.ui.components.RpSliderField
@@ -213,7 +214,11 @@ fun LayoutEditorScreen(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(ctrl.label.ifBlank { ctrl.binding.wireName }, color = tint, fontWeight = FontWeight.Bold, fontSize = RemotePadType.XsSize)
+                        if (ctrl.controlType == ControlType.DPAD) {
+                            PlusDpad(activeMask = 0, accentColor = tint)
+                        } else {
+                            Text(ctrl.label.ifBlank { ctrl.binding.wireName }, color = tint, fontWeight = FontWeight.Bold, fontSize = RemotePadType.XsSize)
+                        }
                     }
                 }
             }

@@ -51,6 +51,7 @@ import com.remotepad.design.RemotePadColors
 import com.remotepad.design.RemotePadRadius
 import com.remotepad.design.RemotePadSpace
 import com.remotepad.design.RemotePadType
+import com.remotepad.ui.components.PlusDpad
 import com.remotepad.ui.components.RpPrimaryButton
 import com.remotepad.ui.components.RpSecondaryButton
 import com.remotepad.ui.components.RpStatusPill
@@ -211,14 +212,12 @@ fun GamepadPlayScreen(
                     }
 
                     ControlType.DPAD -> {
+                        val dpadMask = activeButtons[control.id] ?: 0
                         Box(
                             modifier = Modifier
                                 .offset { IntOffset(xPx, yPx) }
                                 .size(wDp, hDp)
                                 .alpha(control.opacity)
-                                .clip(RoundedCornerShape(RemotePadRadius.Md))
-                                .background(RemotePadColors.PadControl)
-                                .border(1.5.dp, RemotePadColors.PadStroke, RoundedCornerShape(RemotePadRadius.Md))
                                 .pointerInput(control.id) {
                                     awaitPointerEventScope {
                                         var trackedId: Long? = null
@@ -254,7 +253,7 @@ fun GamepadPlayScreen(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("D-PAD", color = RemotePadColors.Text, fontWeight = FontWeight.Bold, fontSize = RemotePadType.XsSize)
+                            PlusDpad(activeMask = dpadMask, accentColor = accent)
                         }
                     }
 
