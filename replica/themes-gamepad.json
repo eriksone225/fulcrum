@@ -1,0 +1,56 @@
+{
+  "_about": "Gamepad-specific themes for replica-entrepreneur reviews.py",
+  "request_patterns": [
+    "\\badd more\\b",
+    "\\bwould love\\b",
+    "\\bwould be (nice|great|good|helpful)\\b",
+    "\\bsuggestion\\b",
+    "\\bno (android tv )?option\\b",
+    "\\bplease add\\b",
+    "\\bi wish\\b"
+  ],
+  "themes": [
+    {
+      "id": "timers_ads",
+      "label": "Session timers, ads and monetization friction",
+      "kind": "complaint",
+      "patterns": ["\\btimer\\b", "\\b30 minutes\\b", "\\b2 long ads\\b", "\\bads\\b", "\\bmonetization\\b", "\\bpremium\\b", "\\brefund\\b"]
+    },
+    {
+      "id": "disconnects",
+      "label": "Mid-game disconnects and stuck character movement",
+      "kind": "complaint",
+      "patterns": ["\\bdisconnect", "\\breciever\\b", "\\breceiver\\b", "\\bmove on it.?s own\\b", "\\bcharacter move\\b"]
+    },
+    {
+      "id": "usb_latency",
+      "label": "USB debugging failures and Wi-Fi latency",
+      "kind": "complaint",
+      "patterns": ["\\busb\\b", "\\busb debugging\\b", "\\blatency\\b", "\\bmultiple attempts\\b"]
+    },
+    {
+      "id": "windows_setup",
+      "label": "Windows setup failures and wasted time",
+      "kind": "complaint",
+      "patterns": ["\\bdont work on windows\\b", "\\bwasting time\\b", "\\bdoesn.?t work\\b"]
+    },
+    {
+      "id": "bluetooth_promise",
+      "label": "Bluetooth promised but unreliable or missing",
+      "kind": "complaint",
+      "patterns": ["\\bpromises bluetooth\\b", "\\bbluetooth\\b"]
+    },
+    {
+      "id": "sim_controls",
+      "label": "Flight/racing sim sliders and toggle switches",
+      "kind": "request",
+      "patterns": ["\\bsliders?\\b", "\\btoggle switches\\b", "\\bflight sims\\b", "\\bsim racing\\b", "\\bcentering\\b", "\\bextra buttons\\b"]
+    },
+    {
+      "id": "android_tv_pair",
+      "label": "Android TV / console pairing options",
+      "kind": "request",
+      "patterns": ["\\bandroid tv\\b", "\\bfortnite\\b"]
+    }
+  ]
+}

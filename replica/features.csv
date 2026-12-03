@@ -1,13 +1,13 @@
 feature,area,priority,original,clone,notes
-Emulate virtual Xbox 360 controller on Windows (XInput),pc receiver,must,yes,partial,ViGEmGamepadBackend built with SimulatedGamepadBackend fallback; needs live ViGEmBus driver install test on PC
+Emulate virtual Xbox 360 controller on Windows (XInput),pc receiver,must,yes,yes,Verified live with Nefarius ViGEmBus driver on Windows PC in ViGEmLiveTests
 Auto-discover Windows PC receiver on local Wi-Fi,connection,must,yes,yes,UDP 47900 LAN discovery client and host listener built
-Connect via QR code or manual IP and port over Wi-Fi,connection,must,yes,partial,Manual IP/PIN and remotepad://pair QR URI parsing built; live camera scanner view deferred
+Connect via QR code or manual IP and port over Wi-Fi,connection,must,yes,yes,Live CameraX + ZXing QR viewfinder + manual IP/PIN + remotepad://pair deep link built
 Connect Android phone to Windows PC over USB,connection,must,yes,partial,adb reverse tcp:47901 verified on Redmi Note 10S; APK install blocked by MIUI Install-via-USB toggle
-Standard touch gamepad layout with multi-touch support,gameplay,must,yes,yes,Confirmed Xbox Standard default layout with independent pointerId multi-touch tracking
+Standard touch gamepad layout with multi-touch support,gameplay,must,yes,yes,Confirmed Xbox Standard default layout with plus-shaped D-Pad and independent pointerId multi-touch
 Low-latency real-time input streaming with auto-reconnect,connection,must,yes,yes,32B HMAC-authenticated UDP stream with 250ms neutral watchdog verified in xUnit/JUnit
 Gyroscope tilt-to-steer racing mode with recenter,steering,must,yes,partial,SensorManager game-rotation steering and 1-tap recenter built; needs real device gyro test
 Built-in controller layout presets,layouts,must,yes,yes,Xbox Standard default + Racing Wheel (Gyro) + Retro D-Pad seeded in SQLite
-Custom layout editor (move resize reshape recolor rebind controls),layout editor,must,yes,yes,Freeform landscape canvas with snap grid undo/redo and property inspector
+Custom layout editor (move resize reshape recolor rebind controls),layout editor,must,yes,yes,Freeform landscape canvas with plus D-Pad preview snap grid undo/redo and inspector
 Share and import custom layouts via URL link,layouts,must,yes,yes,Stateless deflate+base64url link and ZXing QR sharing verified by LayoutShareCodecTest
 Windows PC receiver dashboard showing pairing info and connected slots,pc receiver,must,yes,yes,QRCoder pairing card USB bridge status and 4 player slot cards built
 Support up to 4 simultaneous Android controllers on one PC,pc receiver,should,yes,yes,4-slot XInput assignment enforced by SQLite partial unique index and verified in tests
@@ -23,6 +23,10 @@ Forward game rumble / force-feedback to Android phone vibration,gameplay,could,y
 Optional DualShock 4 virtual controller emulation on Windows,pc receiver,could,yes,yes,Supported in ViGEmGamepadBackend and Windows Settings
 Per-control opacity and display-cutout safe-area snapping,layout editor,could,yes,partial,Per-control opacity and edge bounds warning built; cutout-inset snap guide partial
 Extra sim controls (toggle switches and centering sliders),layout editor,could,yes,partial,TOGGLE and SLIDER types exist in schema/editor model; dedicated continuous slider touch track pending
+Zero session timers and zero rewarded ads,gameplay,must,no,yes,Fixes top complaint (4 reviews across 2 sources) with unlimited uninterrupted play
+250ms neutral-state safety watchdog prevents stuck movement on disconnect,connection,must,no,yes,Fixes disconnect-induced stuck character movement reported in App Store reviews
+Fixed-position and centering analog sliders for sim racing and flight sims,layout editor,should,no,no,Fixes top feature request from Google Play & App Store sim players
+1-click Windows ViGEmBus and Firewall setup wizard with live Input Monitor,onboarding,should,no,yes,Fixes Windows setup guesswork reported in App Store reviews
 iOS and iPadOS mobile app,platforms,could,yes,skip,out of scope: Android + Windows PC slice selected
 macOS and Linux PC receiver apps,platforms,could,yes,skip,out of scope: Android + Windows PC slice selected
 Google TV and Android TV client support,platforms,could,yes,skip,out of scope: Android phone/tablet + Windows PC slice selected
