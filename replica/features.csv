@@ -1,0 +1,32 @@
+feature,area,priority,original,clone,notes
+Emulate virtual Xbox 360 controller on Windows (XInput),pc receiver,must,yes,no,Uses ViGEmBus or equivalent virtual controller driver
+Auto-discover Windows PC receiver on local Wi-Fi,connection,must,yes,no,LAN broadcast / mDNS discovery
+Connect via QR code or manual IP and port over Wi-Fi,connection,must,yes,no,Fallback when LAN discovery is blocked
+Connect Android phone to Windows PC over USB,connection,must,yes,no,Low-latency wired bridge (ADB forward or USB accessory)
+Standard touch gamepad layout with multi-touch support,gameplay,must,yes,no,Dual sticks D-pad ABXY LB/RB LT/RT Start/Back/Guide
+Low-latency real-time input streaming with auto-reconnect,connection,must,yes,no,UDP input frames with sequence ordering and graceful recovery
+Gyroscope tilt-to-steer racing mode with recenter,steering,must,yes,no,Maps phone rotation to analog steering axis
+Built-in controller layout presets,layouts,must,yes,no,Standard Xbox Racing Wheel Retro D-Pad presets
+Custom layout editor (move resize reshape recolor rebind controls),layout editor,must,yes,no,Drag-and-drop canvas with snap grid and property inspector
+Share and import custom layouts via URL link,layouts,must,yes,no,Stateless compressed URL payload or shareable link
+Windows PC receiver dashboard showing pairing info and connected slots,pc receiver,must,yes,no,Displays LAN IP QR code driver status and active phones
+Support up to 4 simultaneous Android controllers on one PC,pc receiver,should,yes,no,Maps phones to XInput player slots 1-4
+Windows PC live input monitor and controller tester,pc receiver,should,yes,no,Real-time visualization of axes buttons and latency ms
+Windows system tray mode and launch on startup,pc receiver,should,yes,no,Run unobtrusively in background while gaming
+Windows virtual driver and firewall setup wizard,onboarding,should,yes,no,Checks ViGEmBus install and local firewall rule
+Android haptic feedback on touch control presses,settings,should,yes,no,Configurable vibration intensity for tactile feel
+Configurable gyro sensitivity deadzone and steering angle,steering,should,yes,no,Prevents twitchy steering in racing games
+Configurable analog stick deadzone and sensitivity,settings,should,yes,no,Prevents thumbstick drift
+In-game quick overlay to switch layouts or recenter without disconnecting,gameplay,should,yes,no,Compact edge drawer during active play
+Keep screen awake and immersive full-screen landscape lock,gameplay,could,yes,no,Prevents accidental screen sleep or system gesture triggers
+Forward game rumble / force-feedback to Android phone vibration,gameplay,could,yes,no,Bi-directional feedback from virtual Xbox controller
+Optional DualShock 4 virtual controller emulation on Windows,pc receiver,could,yes,no,Alternative to Xbox 360 for games preferring PlayStation prompts
+Per-control opacity and display-cutout safe-area snapping,layout editor,could,yes,no,Handles notched and punch-hole Android screens cleanly
+Extra sim controls (toggle switches and centering sliders),layout editor,could,yes,no,Requested by flight/driving sim users in public reviews
+iOS and iPadOS mobile app,platforms,could,yes,skip,out of scope: Android + Windows PC slice selected
+macOS and Linux PC receiver apps,platforms,could,yes,skip,out of scope: Android + Windows PC slice selected
+Google TV and Android TV client support,platforms,could,yes,skip,out of scope: Android phone/tablet + Windows PC slice selected
+Generic Bluetooth HID controller mode (BETA),connection,should,yes,skip,out of scope: Wi-Fi and USB transports selected for v1
+Forward physical mobile controllers plugged into phone,gameplay,should,yes,skip,out of scope: deferred outside core + layout editor slice
+Freemium trial timer rewarded ads and Pro/Steam paywall,monetization,could,yes,skip,out of scope: personal / open-source project without monetization
+Multi-store distribution (Amazon Appstore Huawei AppGallery Steam),distribution,could,yes,skip,out of scope: personal / open-source project

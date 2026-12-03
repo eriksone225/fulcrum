@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RemotePad — Design System &amp; Primitives Showcase</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--space-6);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: var(--text-base-size);
+      line-height: var(--text-base-line);
+    }
+    .page { max-width: 1180px; margin: 0 auto; display: grid; gap: var(--space-6); }
+    header.top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border);
+    }
+    h1 { margin: 0; font-size: var(--text-xl-size); line-height: var(--text-xl-line); font-weight: var(--text-xl-weight); }
+    h2 { margin: 0 0 var(--space-3); font-size: var(--text-lg-size); line-height: var(--text-lg-line); font-weight: var(--text-lg-weight); }
+    .muted { color: var(--color-text-muted); font-size: var(--text-sm-size); }
+    .mono { font-family: var(--font-mono); }
+    .section {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-card);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-3); }
+
+    /* 1. Button */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+      border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer;
+      font-family: var(--font-sans); font-weight: 600; font-size: var(--text-sm-size);
+      transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+    }
+    .btn-sm { height: 36px; padding: 0 var(--space-3); }
+    .btn-md { height: 40px; padding: 0 var(--space-4); }
+    .btn-lg { height: 48px; padding: 0 var(--space-5); }
+    .btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
+    .btn-secondary { background: var(--color-surface-elevated); color: var(--color-text); border-color: var(--color-border-input); }
+    .btn-ghost { background: transparent; color: var(--color-text); }
+    .btn-danger { background: var(--color-danger); color: var(--color-on-danger); }
+    .btn:focus-visible, input:focus-visible, button:focus-visible {
+      outline: 2px solid var(--color-accent); outline-offset: 2px;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 2. TouchControl */
+    .pad-stage {
+      background: var(--color-pad-canvas);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);
+    }
+    .touch-btn {
+      width: 52px; height: 52px; border-radius: var(--radius-pill);
+      background: var(--color-pad-control); border: 1.5px solid var(--color-pad-stroke);
+      color: var(--color-text); font-weight: 700; cursor: pointer; box-shadow: var(--shadow-control);
+      user-select: none;
+    }
+    .touch-btn[data-face="A"] { color: var(--color-btn-a); }
+    .touch-btn[data-face="B"] { color: var(--color-btn-b); }
+    .touch-btn[data-face="X"] { color: var(--color-btn-x); }
+    .touch-btn[data-face="Y"] { color: var(--color-btn-y); }
+    .touch-btn.is-pressed, .touch-btn:active { background: var(--color-pad-control-active); transform: scale(0.95); }
+    .touch-btn.is-selected { outline: 2px dashed var(--color-accent); outline-offset: 3px; }
+    .abxy-diamond { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 44px); place-items: center; }
+    .stick-well {
+      width: 108px; height: 108px; border-radius: var(--radius-pill);
+      background: var(--color-pad-control); border: 1.5px solid var(--color-pad-stroke);
+      position: relative; touch-action: none; cursor: grab;
+    }
+    .stick-knob {
+      width: 48px; height: 48px; border-radius: var(--radius-pill);
+      background: var(--color-pad-control-active); border: 2px solid var(--color-accent);
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    }
+
+    /* 3. DeviceCard & 4. ConnectionStatusPill */
+    .device-card {
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: var(--space-4);
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+    }
+    .device-card.is-connected { border-color: var(--color-success); }
+    .device-card.is-error { border-color: var(--color-danger); }
+    .pill {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      font-size: var(--text-xs-size); font-weight: 500;
+    }
+    .dot { width: 8px; height: 8px; border-radius: var(--radius-pill); display: inline-block; }
+    .dot-success { background: var(--color-success); }
+    .dot-warning { background: var(--color-warning); }
+    .dot-danger { background: var(--color-danger); }
+    .dot-accent { background: var(--color-accent); }
+
+    /* 5. QrPairingCard */
+    .qr-card {
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: var(--space-4); display: flex; gap: var(--space-4); align-items: center;
+    }
+    .qr-box {
+      width: 104px; height: 104px; padding: var(--space-2); border-radius: var(--radius-sm);
+      background: var(--color-qr-bg); color: var(--color-qr-fg); flex-shrink: 0;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+    }
+    .qr-cell { background: var(--color-qr-fg); border-radius: 1px; }
+    .qr-empty { background: transparent; }
+
+    /* 6. LayoutCanvasGrid & 7. PropertyInspectorSheet */
+    .editor-grid {
+      background-color: var(--color-pad-canvas);
+      background-image: linear-gradient(var(--color-border) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      min-height: 170px; padding: var(--space-4); position: relative;
+      display: flex; align-items: center; justify-content: space-around;
+    }
+    .inspector {
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-pop);
+      display: grid; gap: var(--space-3);
+    }
+
+    /* 8. SliderControl & 9. ToggleSwitch */
+    .field { display: grid; gap: var(--space-2); }
+    input[type="range"] { width: 100%; accent-color: var(--color-accent); }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+    .switch {
+      width: 44px; height: 24px; border-radius: var(--radius-pill);
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border-input);
+      position: relative; cursor: pointer; padding: 0;
+    }
+    .switch[aria-checked="true"] { background: var(--color-accent); border-color: var(--color-accent); }
+    .switch-thumb {
+      width: 18px; height: 18px; border-radius: var(--radius-pill);
+      background: var(--color-text); position: absolute; top: 2px; left: 2px;
+      transition: transform var(--motion-fast) var(--motion-ease);
+    }
+    .switch[aria-checked="true"] .switch-thumb { background: var(--color-on-accent); transform: translateX(20px); }
+
+    /* 10. Modal / Sheet & 11. Toast / ReconnectBanner */
+    .banner {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      border-left: 4px solid var(--color-warning);
+    }
+    .toast { border-left-color: var(--color-success); }
+    dialog.modal {
+      background: var(--color-surface-elevated); color: var(--color-text);
+      border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      padding: var(--space-5); max-width: 420px; width: 92%; box-shadow: var(--shadow-pop);
+    }
+    dialog.modal::backdrop { background: var(--color-bg); opacity: 0.75; }
+
+    /* 12. PlayerSlotCard, 13. InputVisualizer, 14. TrayMenu */
+    .slot-card {
+      background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-2);
+    }
+    .slot-card.empty { border-style: dashed; background: var(--color-surface); }
+    .slot-badge { font-size: var(--text-xs-size); font-weight: 700; }
+    .slot-1 { color: var(--color-slot-1); }
+    .slot-2 { color: var(--color-slot-2); }
+    .slot-3 { color: var(--color-slot-3); }
+    .slot-4 { color: var(--color-slot-4); }
+
+    .tray-menu {
+      width: 240px; background: var(--color-surface-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: var(--space-2); box-shadow: var(--shadow-pop);
+      display: grid; gap: var(--space-1);
+    }
+    .tray-item {
+      text-align: left; background: transparent; color: var(--color-text); border: 0;
+      border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); cursor: pointer;
+      font-family: var(--font-sans); font-size: var(--text-sm-size);
+    }
+    .tray-item:hover { background: var(--color-pad-control-active); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <h1>RemotePad Design Primitives</h1>
+        <div class="muted">Isolated token check — Lucide (MIT) icon slots, Inter + JetBrains Mono, 0 raw hex</div>
+      </div>
+      <div class="row">
+        <span class="pill"><span class="dot dot-success"></span>Wi-Fi <span class="mono">8ms</span></span>
+        <span class="pill"><span class="dot dot-accent"></span>USB Bridged</span>
+        <span class="pill"><span class="dot dot-warning"></span>Reconnecting</span>
+        <span class="pill"><span class="dot dot-danger"></span>Offline</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>1. Button &amp; 11. Toast / ReconnectBanner</h2>
+      <div class="row" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-primary btn-lg" type="button">Connect PC</button>
+        <button class="btn btn-secondary btn-md" type="button">Manual IP</button>
+        <button class="btn btn-ghost btn-sm" type="button">Cancel</button>
+        <button class="btn btn-danger btn-md" type="button">Disconnect</button>
+        <button class="btn btn-primary btn-md" type="button" disabled>Disabled</button>
+        <button class="btn btn-secondary btn-md" type="button" id="open-sheet">Open BottomSheet / Modal</button>
+      </div>
+      <div class="grid-2">
+        <div class="banner" role="alert">
+          <span><strong>Reconnecting to Gaming-PC…</strong> Holding Player 1 slot.</span>
+          <button class="btn btn-secondary btn-sm" type="button">Retry</button>
+        </div>
+        <div class="banner toast" role="status">
+          <span><strong>Layout saved.</strong> Ready for active play.</span>
+          <span class="muted mono">v1</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. TouchControl &amp; 13. InputVisualizer (Interactive)</h2>
+      <div class="pad-stage">
+        <div class="stick-well" id="stick-well" aria-label="Left analog stick">
+          <div class="stick-knob" id="stick-knob"></div>
+        </div>
+        <div class="abxy-diamond" aria-label="Face buttons">
+          <span></span>
+          <button class="touch-btn" data-face="Y" type="button">Y</button>
+          <span></span>
+          <button class="touch-btn" data-face="X" type="button">X</button>
+          <span></span>
+          <button class="touch-btn" data-face="B" type="button">B</button>
+          <span></span>
+          <button class="touch-btn" data-face="A" type="button">A</button>
+          <span></span>
+        </div>
+        <div style="min-width: 240px;">
+          <div class="muted">Live telemetry readout</div>
+          <div class="mono" id="telemetry">LX: 0.00  LY: 0.00  Last: —</div>
+          <div class="muted" style="margin-top: var(--space-2);">Drag stick or click ABXY to test active states.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. DeviceCard &amp; 5. QrPairingCard</h2>
+      <div class="grid-2">
+        <div style="display: grid; gap: var(--space-3);">
+          <div class="device-card is-connected">
+            <div>
+              <div><strong>DESKTOP-GAMING</strong></div>
+              <div class="muted mono">192.168.1.42:47901 · Wi-Fi</div>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button">Play</button>
+          </div>
+          <div class="device-card is-error">
+            <div>
+              <div><strong>LIVINGROOM-PC</strong></div>
+              <div class="muted mono">Unreachable · Check firewall</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button">Retry</button>
+          </div>
+        </div>
+        <div class="qr-card">
+          <div class="qr-box" aria-label="QR code preview">
+            <div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-empty"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+            <div class="qr-cell"></div><div class="qr-empty"></div><div class="qr-cell"></div><div class="qr-empty"></div><div class="qr-cell"></div>
+            <div class="qr-empty"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-empty"></div>
+            <div class="qr-cell"></div><div class="qr-empty"></div><div class="qr-cell"></div><div class="qr-empty"></div><div class="qr-cell"></div>
+            <div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-empty"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+          </div>
+          <div>
+            <div><strong>Pair via QR or PIN</strong></div>
+            <div class="muted mono">192.168.1.42:47901</div>
+            <div class="muted mono">PIN: 482-910</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6. LayoutCanvasGrid, 7. PropertyInspectorSheet, 8. SliderControl &amp; 9. ToggleSwitch</h2>
+      <div class="grid-2">
+        <div class="editor-grid">
+          <button class="touch-btn is-selected" data-face="X" type="button">X</button>
+          <button class="touch-btn" data-face="A" type="button">A</button>
+        </div>
+        <div class="inspector">
+          <div class="field">
+            <label for="opacity-slider"><strong>Selected: X Button</strong> · Opacity <span class="mono" id="opacity-val">85%</span></label>
+            <input id="opacity-slider" type="range" min="10" max="100" value="85" />
+          </div>
+          <div class="switch-row">
+            <label for="gyro-toggle">Gyro tilt-to-steer</label>
+            <button class="switch" id="gyro-toggle" role="switch" aria-checked="true" type="button">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>12. PlayerSlotCard &amp; 14. TrayMenu (Windows PC Receiver)</h2>
+      <div style="display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: start;">
+        <div class="grid-4">
+          <div class="slot-card">
+            <span class="slot-badge slot-1">PLAYER 1 · WI-FI</span>
+            <strong>Pixel 8</strong>
+            <span class="muted mono">9ms · 120Hz</span>
+          </div>
+          <div class="slot-card">
+            <span class="slot-badge slot-2">PLAYER 2 · USB</span>
+            <strong>Galaxy S24</strong>
+            <span class="muted mono">2ms · 125Hz</span>
+          </div>
+          <div class="slot-card empty">
+            <span class="slot-badge slot-3">PLAYER 3</span>
+            <span class="muted">Waiting for phone…</span>
+          </div>
+          <div class="slot-card empty">
+            <span class="slot-badge slot-4">PLAYER 4</span>
+            <span class="muted">Waiting for phone…</span>
+          </div>
+        </div>
+        <div class="tray-menu" role="menu" aria-label="Windows system tray menu">
+          <div class="muted mono" style="padding: var(--space-1) var(--space-3);">RemotePad · 2 active</div>
+          <button class="tray-item" role="menuitem" type="button">Open Dashboard</button>
+          <button class="tray-item" role="menuitem" type="button">Check ViGEmBus Driver</button>
+          <button class="tray-item" role="menuitem" type="button">Quit Receiver</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="demo-modal" aria-labelledby="modal-title">
+    <h2 id="modal-title">USB Bridge Checklist (S03)</h2>
+    <p class="muted">Connect your Android phone via USB and approve the debugging prompt to enable low-latency wired play.</p>
+    <div class="row" style="justify-content: flex-end; margin-top: var(--space-4);">
+      <button class="btn btn-secondary btn-md" type="button" id="close-sheet">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    const telemetry = document.getElementById("telemetry");
+    let lx = 0, ly = 0, lastBtn = "—";
+    const renderTelemetry = () => {
+      telemetry.textContent = `LX: ${lx.toFixed(2)}  LY: ${ly.toFixed(2)}  Last: ${lastBtn}`;
+    };
+    document.querySelectorAll(".touch-btn[data-face]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lastBtn = btn.dataset.face;
+        renderTelemetry();
+      });
+    });
+    const well = document.getElementById("stick-well");
+    const knob = document.getElementById("stick-knob");
+    let dragging = false;
+    const moveStick = (e) => {
+      const r = well.getBoundingClientRect();
+      const maxR = r.width * 0.28;
+      let dx = e.clientX - (r.left + r.width / 2);
+      let dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      lx = dx / maxR; ly = -dy / maxR;
+      renderTelemetry();
+    };
+    well.addEventListener("pointerdown", (e) => { dragging = true; well.setPointerCapture(e.pointerId); moveStick(e); });
+    well.addEventListener("pointermove", (e) => { if (dragging) moveStick(e); });
+    const resetStick = () => {
+      dragging = false; lx = 0; ly = 0;
+      knob.style.transform = "translate(-50%, -50%)";
+      renderTelemetry();
+    };
+    well.addEventListener("pointerup", resetStick);
+    well.addEventListener("pointercancel", resetStick);
+
+    const slider = document.getElementById("opacity-slider");
+    const opVal = document.getElementById("opacity-val");
+    slider.addEventListener("input", () => { opVal.textContent = `${slider.value}%`; });
+
+    const sw = document.getElementById("gyro-toggle");
+    sw.addEventListener("click", () => {
+      const next = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(next));
+    });
+
+    const modal = document.getElementById("demo-modal");
+    document.getElementById("open-sheet").addEventListener("click", () => modal.showModal());
+    document.getElementById("close-sheet").addEventListener("click", () => modal.close());
+  </script>
+</body>
+</html>

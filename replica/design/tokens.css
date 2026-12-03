@@ -1,0 +1,91 @@
+/* Design tokens for RemotePad (1:1 with tokens.json). Do not use raw hex in components. */
+:root {
+  /* Color roles */
+  --color-bg: #0B0E14;
+  --color-surface: #141923;
+  --color-surface-elevated: #1D2432;
+  --color-border: #2A3346;
+  --color-border-input: #64748B;
+  --color-text: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-accent: #60A5FA;
+  --color-on-accent: #0B0E14;
+  --color-danger: #F87171;
+  --color-on-danger: #0B0E14;
+  --color-success: #34D399;
+  --color-on-success: #0B0E14;
+  --color-warning: #FBBF24;
+  --color-on-warning: #0B0E14;
+  --color-pad-canvas: #05070B;
+  --color-pad-control: #1E2636;
+  --color-pad-control-active: #334155;
+  --color-pad-stroke: #7C8EA6;
+  --color-qr-bg: #FFFFFF;
+  --color-qr-fg: #0B0E14;
+  --color-btn-a: #34D399;
+  --color-btn-b: #F87171;
+  --color-btn-x: #60A5FA;
+  --color-btn-y: #FBBF24;
+  --color-slot-1: #60A5FA;
+  --color-slot-2: #34D399;
+  --color-slot-3: #FBBF24;
+  --color-slot-4: #C084FC;
+
+  /* Typography */
+  --font-sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-mono: JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs-size: 12px;
+  --text-xs-line: 16px;
+  --text-xs-weight: 500;
+  --text-sm-size: 14px;
+  --text-sm-line: 20px;
+  --text-sm-weight: 400;
+  --text-base-size: 16px;
+  --text-base-line: 24px;
+  --text-base-weight: 400;
+  --text-lg-size: 20px;
+  --text-lg-line: 28px;
+  --text-lg-weight: 600;
+  --text-xl-size: 28px;
+  --text-xl-line: 34px;
+  --text-xl-weight: 700;
+  --text-display-size: 40px;
+  --text-display-line: 44px;
+  --text-display-weight: 700;
+
+  /* Spacing (4px / 8px scale) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 12px rgba(0, 0, 0, .28);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, .55);
+  --shadow-control: 0 2px 8px rgba(0, 0, 0, .45);
+
+  /* Motion */
+  --motion-fast: 100ms;
+  --motion-base: 180ms;
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* Layout */
+  --layout-mobile-min-touch: 48px;
+  --layout-landscape-safe-padding: 16px;
+  --layout-desktop-min-width: 960px;
+  --layout-desktop-min-height: 640px;
+  --layout-desktop-sidebar: 260px;
+  --layout-desktop-header: 56px;
+}
