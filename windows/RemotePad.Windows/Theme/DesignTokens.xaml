@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Colors (1:1 with replica/design/tokens.json) -->
+  <Color x:Key="ColorBg">#0B0E14</Color>
+  <Color x:Key="ColorSurface">#141923</Color>
+  <Color x:Key="ColorSurfaceElevated">#1D2432</Color>
+  <Color x:Key="ColorBorder">#2A3346</Color>
+  <Color x:Key="ColorBorderInput">#64748B</Color>
+  <Color x:Key="ColorText">#F1F5F9</Color>
+  <Color x:Key="ColorTextMuted">#94A3B8</Color>
+  <Color x:Key="ColorAccent">#60A5FA</Color>
+  <Color x:Key="ColorOnAccent">#0B0E14</Color>
+  <Color x:Key="ColorDanger">#F87171</Color>
+  <Color x:Key="ColorOnDanger">#0B0E14</Color>
+  <Color x:Key="ColorSuccess">#34D399</Color>
+  <Color x:Key="ColorOnSuccess">#0B0E14</Color>
+  <Color x:Key="ColorWarning">#FBBF24</Color>
+  <Color x:Key="ColorOnWarning">#0B0E14</Color>
+  <Color x:Key="ColorPadCanvas">#05070B</Color>
+  <Color x:Key="ColorPadControl">#1E2636</Color>
+  <Color x:Key="ColorPadControlActive">#334155</Color>
+  <Color x:Key="ColorPadStroke">#7C8EA6</Color>
+  <Color x:Key="ColorQrBg">#FFFFFF</Color>
+  <Color x:Key="ColorQrFg">#0B0E14</Color>
+  <Color x:Key="ColorBtnA">#34D399</Color>
+  <Color x:Key="ColorBtnB">#F87171</Color>
+  <Color x:Key="ColorBtnX">#60A5FA</Color>
+  <Color x:Key="ColorBtnY">#FBBF24</Color>
+  <Color x:Key="ColorSlot1">#60A5FA</Color>
+  <Color x:Key="ColorSlot2">#34D399</Color>
+  <Color x:Key="ColorSlot3">#FBBF24</Color>
+  <Color x:Key="ColorSlot4">#C084FC</Color>
+
+  <!-- Brushes -->
+  <SolidColorBrush x:Key="BrushBg" Color="{StaticResource ColorBg}" />
+  <SolidColorBrush x:Key="BrushSurface" Color="{StaticResource ColorSurface}" />
+  <SolidColorBrush x:Key="BrushSurfaceElevated" Color="{StaticResource ColorSurfaceElevated}" />
+  <SolidColorBrush x:Key="BrushBorder" Color="{StaticResource ColorBorder}" />
+  <SolidColorBrush x:Key="BrushBorderInput" Color="{StaticResource ColorBorderInput}" />
+  <SolidColorBrush x:Key="BrushText" Color="{StaticResource ColorText}" />
+  <SolidColorBrush x:Key="BrushTextMuted" Color="{StaticResource ColorTextMuted}" />
+  <SolidColorBrush x:Key="BrushAccent" Color="{StaticResource ColorAccent}" />
+  <SolidColorBrush x:Key="BrushOnAccent" Color="{StaticResource ColorOnAccent}" />
+  <SolidColorBrush x:Key="BrushDanger" Color="{StaticResource ColorDanger}" />
+  <SolidColorBrush x:Key="BrushOnDanger" Color="{StaticResource ColorOnDanger}" />
+  <SolidColorBrush x:Key="BrushSuccess" Color="{StaticResource ColorSuccess}" />
+  <SolidColorBrush x:Key="BrushOnSuccess" Color="{StaticResource ColorOnSuccess}" />
+  <SolidColorBrush x:Key="BrushWarning" Color="{StaticResource ColorWarning}" />
+  <SolidColorBrush x:Key="BrushOnWarning" Color="{StaticResource ColorOnWarning}" />
+  <SolidColorBrush x:Key="BrushPadCanvas" Color="{StaticResource ColorPadCanvas}" />
+  <SolidColorBrush x:Key="BrushPadControl" Color="{StaticResource ColorPadControl}" />
+  <SolidColorBrush x:Key="BrushPadControlActive" Color="{StaticResource ColorPadControlActive}" />
+  <SolidColorBrush x:Key="BrushPadStroke" Color="{StaticResource ColorPadStroke}" />
+  <SolidColorBrush x:Key="BrushQrBg" Color="{StaticResource ColorQrBg}" />
+  <SolidColorBrush x:Key="BrushQrFg" Color="{StaticResource ColorQrFg}" />
+  <SolidColorBrush x:Key="BrushBtnA" Color="{StaticResource ColorBtnA}" />
+  <SolidColorBrush x:Key="BrushBtnB" Color="{StaticResource ColorBtnB}" />
+  <SolidColorBrush x:Key="BrushBtnX" Color="{StaticResource ColorBtnX}" />
+  <SolidColorBrush x:Key="BrushBtnY" Color="{StaticResource ColorBtnY}" />
+  <SolidColorBrush x:Key="BrushSlot1" Color="{StaticResource ColorSlot1}" />
+  <SolidColorBrush x:Key="BrushSlot2" Color="{StaticResource ColorSlot2}" />
+  <SolidColorBrush x:Key="BrushSlot3" Color="{StaticResource ColorSlot3}" />
+  <SolidColorBrush x:Key="BrushSlot4" Color="{StaticResource ColorSlot4}" />
+
+  <!-- Typography -->
+  <FontFamily x:Key="FontSans">Inter, Segoe UI, sans-serif</FontFamily>
+  <FontFamily x:Key="FontMono">JetBrains Mono, Consolas, monospace</FontFamily>
+
+  <sys:Double x:Key="TypeXsSize">12</sys:Double>
+  <sys:Double x:Key="TypeSmSize">14</sys:Double>
+  <sys:Double x:Key="TypeBaseSize">16</sys:Double>
+  <sys:Double x:Key="TypeLgSize">20</sys:Double>
+  <sys:Double x:Key="TypeXlSize">28</sys:Double>
+  <sys:Double x:Key="TypeDisplaySize">40</sys:Double>
+
+  <!-- Spacing & Radii -->
+  <sys:Double x:Key="Space1">4</sys:Double>
+  <sys:Double x:Key="Space2">8</sys:Double>
+  <sys:Double x:Key="Space3">12</sys:Double>
+  <sys:Double x:Key="Space4">16</sys:Double>
+  <sys:Double x:Key="Space5">24</sys:Double>
+  <sys:Double x:Key="Space6">32</sys:Double>
+  <sys:Double x:Key="Space7">48</sys:Double>
+  <sys:Double x:Key="Space8">64</sys:Double>
+
+  <Thickness x:Key="PaddingCard">16</Thickness>
+  <Thickness x:Key="PaddingCompact">12</Thickness>
+
+  <CornerRadius x:Key="RadiusSm">6</CornerRadius>
+  <CornerRadius x:Key="RadiusMd">10</CornerRadius>
+  <CornerRadius x:Key="RadiusLg">16</CornerRadius>
+  <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+
+  <!-- Desktop Layout -->
+  <sys:Double x:Key="DesktopMinWidth">960</sys:Double>
+  <sys:Double x:Key="DesktopMinHeight">640</sys:Double>
+  <sys:Double x:Key="DesktopSidebarWidth">260</sys:Double>
+  <sys:Double x:Key="DesktopHeaderHeight">56</sys:Double>
+
+</ResourceDictionary>
