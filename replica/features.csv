@@ -2,7 +2,7 @@ feature,area,priority,original,clone,notes
 Emulate virtual Xbox 360 controller on Windows (XInput),pc receiver,must,yes,partial,ViGEmGamepadBackend built with SimulatedGamepadBackend fallback; needs live ViGEmBus driver install test on PC
 Auto-discover Windows PC receiver on local Wi-Fi,connection,must,yes,yes,UDP 47900 LAN discovery client and host listener built
 Connect via QR code or manual IP and port over Wi-Fi,connection,must,yes,partial,Manual IP/PIN and remotepad://pair QR URI parsing built; live camera scanner view deferred
-Connect Android phone to Windows PC over USB,connection,must,yes,partial,Windows adb reverse bridge and Android localhost TCP fallback built; needs real phone USB test
+Connect Android phone to Windows PC over USB,connection,must,yes,partial,adb reverse tcp:47901 verified on Redmi Note 10S; APK install blocked by MIUI Install-via-USB toggle
 Standard touch gamepad layout with multi-touch support,gameplay,must,yes,yes,Confirmed Xbox Standard default layout with independent pointerId multi-touch tracking
 Low-latency real-time input streaming with auto-reconnect,connection,must,yes,yes,32B HMAC-authenticated UDP stream with 250ms neutral watchdog verified in xUnit/JUnit
 Gyroscope tilt-to-steer racing mode with recenter,steering,must,yes,partial,SensorManager game-rotation steering and 1-tap recenter built; needs real device gyro test
