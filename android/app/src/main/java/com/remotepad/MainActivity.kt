@@ -30,6 +30,7 @@ import com.remotepad.core.layouts.LayoutShareCodec
 import com.remotepad.core.layouts.SavedHost
 import com.remotepad.core.network.DiscoveredHost
 import com.remotepad.core.network.LanDiscoveryClient
+import com.remotepad.core.network.PairUriParser
 import com.remotepad.core.network.RemotePadClient
 import com.remotepad.core.sensors.GyroSteeringController
 import com.remotepad.core.storage.RemotePadDatabase
@@ -49,7 +50,12 @@ import java.util.UUID
 
 sealed interface ScreenRoute {
     data object Home : ScreenRoute
-    data class ManualConnect(val ip: String = "", val port: Int = 47901, val name: String = "") : ScreenRoute
+    data class ManualConnect(
+        val ip: String = "",
+        val port: Int = 47901,
+        val name: String = "",
+        val pin: String = ""
+    ) : ScreenRoute
     data object UsbConnect : ScreenRoute
     data object Play : ScreenRoute
     data object Layouts : ScreenRoute
@@ -84,6 +90,8 @@ class MainActivity : ComponentActivity() {
                 var recentHosts by remember { mutableStateOf(db.getRecentHosts()) }
                 var discoveredHosts by remember { mutableStateOf<List<DiscoveredHost>>(emptyList()) }
                 var isScanning by remember { mutableStateOf(false) }
+                var isConnecting by remember { mutableStateOf(false) }
+                var manualConnectError by remember { mutableStateOf<String?>(null) }
                 var showQuickMenu by remember { mutableStateOf(false) }
                 var route by remember { mutableStateOf<ScreenRoute>(ScreenRoute.Home) }
 
@@ -93,8 +101,19 @@ class MainActivity : ComponentActivity() {
                 val incomingUri by incomingUriState
                 LaunchedEffect(incomingUri) {
                     val uri = incomingUri ?: return@LaunchedEffect
-                    if (uri.startsWith("remotepad://layout/")) {
-                        route = ScreenRoute.ShareImport(shareLayout = null, importUrl = uri)
+                    when {
+                        uri.startsWith("remotepad://layout/") -> {
+                            route = ScreenRoute.ShareImport(shareLayout = null, importUrl = uri)
+                        }
+                        uri.startsWith("remotepad://pair") -> {
+                            PairUriParser.parse(uri).onSuccess { parsed ->
+                                manualConnectError = null
+                                route = ScreenRoute.ManualConnect(ip = parsed.ip, port = parsed.port, pin = parsed.pin)
+                            }.onFailure { err ->
+                                manualConnectError = err.message
+                                route = ScreenRoute.ManualConnect()
+                            }
+                        }
                     }
                     incomingUriState.value = null
                 }
@@ -176,19 +195,28 @@ class MainActivity : ComponentActivity() {
                         initialIp = current.ip,
                         initialPort = current.port,
                         initialName = current.name,
+                        initialPin = current.pin,
+                        isConnecting = isConnecting,
+                        connectionError = manualConnectError,
                         onConnect = { ip, port, pin, name ->
                             scope.launch {
+                                isConnecting = true
+                                manualConnectError = null
                                 val res = client.connect(ip, port, pin, name, "wifi", appSettings.preferredSlot)
+                                isConnecting = false
                                 if (res.isSuccess) {
                                     db.upsertHost(SavedHost(ip, name, ip, port, 47902))
                                     recentHosts = db.getRecentHosts()
                                     route = ScreenRoute.Play
                                 } else {
-                                    route = ScreenRoute.Home
+                                    manualConnectError = res.exceptionOrNull()?.message ?: "Pairing failed"
                                 }
                             }
                         },
-                        onBack = { route = ScreenRoute.Home }
+                        onBack = {
+                            manualConnectError = null
+                            route = ScreenRoute.Home
+                        }
                     )
 
                     ScreenRoute.UsbConnect -> UsbConnectSheet(
@@ -336,7 +364,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(intent: Intent?) {
         val data = intent?.dataString ?: return
-        if (data.startsWith("remotepad://layout/")) {
+        if (data.startsWith("remotepad://layout/") || data.startsWith("remotepad://pair")) {
             incomingUriState.value = data
         }
     }

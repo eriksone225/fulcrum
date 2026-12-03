@@ -1,6 +1,5 @@
 package com.remotepad.ui.screens
 
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.remotepad.core.network.PairUriParser
 import com.remotepad.design.RemotePadColors
 import com.remotepad.design.RemotePadRadius
 import com.remotepad.design.RemotePadSpace
@@ -33,14 +33,17 @@ fun ManualConnectModal(
     initialIp: String,
     initialPort: Int,
     initialName: String,
+    initialPin: String = "",
+    isConnecting: Boolean = false,
+    connectionError: String? = null,
     onConnect: (ip: String, port: Int, pin: String, name: String) -> Unit,
     onBack: () -> Unit
 ) {
-    var ip by remember { mutableStateOf(initialIp.ifBlank { "192.168.1.10" }) }
-    var port by remember { mutableStateOf(initialPort.toString()) }
-    var pin by remember { mutableStateOf("") }
+    var ip by remember(initialIp) { mutableStateOf(initialIp.ifBlank { "192.168.1.10" }) }
+    var port by remember(initialPort) { mutableStateOf(initialPort.toString()) }
+    var pin by remember(initialPin) { mutableStateOf(initialPin) }
     var qrUri by remember { mutableStateOf("") }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var errorText by remember(connectionError) { mutableStateOf(connectionError) }
 
     Column(
         modifier = Modifier
@@ -57,12 +60,13 @@ fun ManualConnectModal(
             onValueChange = { raw ->
                 qrUri = raw
                 if (raw.startsWith("remotepad://pair")) {
-                    runCatching {
-                        val u = Uri.parse(raw.trim())
-                        u.getQueryParameter("ip")?.let { ip = it }
-                        u.getQueryParameter("port")?.let { port = it }
-                        u.getQueryParameter("pin")?.let { pin = it }
+                    PairUriParser.parse(raw).onSuccess { parsed ->
+                        ip = parsed.ip
+                        port = parsed.port.toString()
+                        pin = parsed.pin
                         errorText = null
+                    }.onFailure { err ->
+                        errorText = err.message
                     }
                 }
             },
@@ -113,7 +117,8 @@ fun ManualConnectModal(
         Row(horizontalArrangement = Arrangement.spacedBy(RemotePadSpace.Space2), modifier = Modifier.fillMaxWidth()) {
             RpSecondaryButton("Back", onClick = onBack, modifier = Modifier.weight(1f))
             RpPrimaryButton(
-                text = "Pair & Play",
+                text = if (isConnecting) "Pairing..." else "Pair & Play",
+                enabled = !isConnecting,
                 onClick = {
                     val p = port.toIntOrNull()
                     when {

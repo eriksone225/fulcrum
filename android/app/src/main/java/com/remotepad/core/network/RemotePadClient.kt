@@ -1,11 +1,11 @@
 package com.remotepad.core.network
 
-import android.util.Base64
 import com.remotepad.core.protocol.GamepadPacket
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +24,8 @@ import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.Base64
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
 enum class ConnectionPhase {
@@ -52,6 +54,8 @@ class RemotePadClient(
     private val deviceName: String
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val inputDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val inputScope = CoroutineScope(SupervisorJob() + inputDispatcher)
     private val seq = AtomicLong(1L)
 
     private val _status = MutableStateFlow(ConnectionStatus())
@@ -178,12 +182,12 @@ class RemotePadClient(
         val raw = framed.encode(key)
 
         if (transportMode == "usb") {
-            val b64 = Base64.encodeToString(raw, Base64.NO_WRAP)
+            val b64 = Base64.getEncoder().encodeToString(raw)
             val msg = JSONObject()
                 .put("cmd", "input_frame")
                 .put("frame_b64", b64)
                 .toString()
-            scope.launch {
+            inputScope.launch {
                 runCatching {
                     val w = tcpWriter ?: return@runCatching
                     synchronized(writeLock) {
@@ -196,8 +200,10 @@ class RemotePadClient(
         } else {
             val addr = targetInet ?: return
             val sock = udpSocket ?: return
-            runCatching {
-                sock.send(DatagramPacket(raw, raw.size, addr, udpPort))
+            inputScope.launch {
+                runCatching {
+                    sock.send(DatagramPacket(raw, raw.size, addr, udpPort))
+                }
             }
         }
     }
@@ -289,6 +295,7 @@ class RemotePadClient(
                     .put("cmd", "heartbeat")
                     .put("session_id", sid)
                     .put("client_ts_ms", System.currentTimeMillis())
+                    .put("ping_ms", _status.value.pingMs)
                     .toString()
                 val ok = runCatching {
                     val w = tcpWriter ?: error("no writer")

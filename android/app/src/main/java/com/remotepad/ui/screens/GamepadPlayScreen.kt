@@ -16,11 +16,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +55,8 @@ import com.remotepad.ui.components.RpPrimaryButton
 import com.remotepad.ui.components.RpSecondaryButton
 import com.remotepad.ui.components.RpStatusPill
 import com.remotepad.ui.components.parseSafeHexColor
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -79,21 +83,41 @@ fun GamepadPlayScreen(
     var ltValue by remember { mutableIntStateOf(0) }
     var rtValue by remember { mutableIntStateOf(0) }
 
-    fun emitPacket() {
+    val latestGyro by rememberUpdatedState(gyroSteerAxis)
+    val latestStatus by rememberUpdatedState(status)
+
+    fun buildPacket(): GamepadPacket {
         var mask = 0
         activeButtons.values.forEach { mask = mask or it }
-        onPacketUpdate(
-            GamepadPacket(
-                buttons = mask,
-                leftStickX = toStickShort(applyDeadzone(leftStickX, settings.stickDeadzone, settings.stickSensitivity)),
-                leftStickY = toStickShort(applyDeadzone(leftStickY, settings.stickDeadzone, settings.stickSensitivity)),
-                rightStickX = toStickShort(applyDeadzone(rightStickX, settings.stickDeadzone, settings.stickSensitivity)),
-                rightStickY = toStickShort(applyDeadzone(rightStickY, settings.stickDeadzone, settings.stickSensitivity)),
-                leftTrigger = ltValue,
-                rightTrigger = rtValue,
-                gyroSteer = if (layout.gyroEnabled) gyroSteerAxis else 0
-            )
+        return GamepadPacket(
+            buttons = mask,
+            leftStickX = toStickShort(applyDeadzone(leftStickX, settings.stickDeadzone, settings.stickSensitivity)),
+            leftStickY = toStickShort(applyDeadzone(leftStickY, settings.stickDeadzone, settings.stickSensitivity)),
+            rightStickX = toStickShort(applyDeadzone(rightStickX, settings.stickDeadzone, settings.stickSensitivity)),
+            rightStickY = toStickShort(applyDeadzone(rightStickY, settings.stickDeadzone, settings.stickSensitivity)),
+            leftTrigger = ltValue,
+            rightTrigger = rtValue,
+            gyroSteer = if (layout.gyroEnabled) latestGyro else 0
         )
+    }
+
+    fun emitPacket() {
+        onPacketUpdate(buildPacket())
+    }
+
+    // Stream at ~60Hz while connected so held buttons never hit the 250ms watchdog
+    // and tilt-only gyro steering updates continuously.
+    LaunchedEffect(status.phase, layout.id) {
+        while (isActive && latestStatus.phase == ConnectionPhase.CONNECTED) {
+            emitPacket()
+            delay(16L)
+        }
+    }
+
+    LaunchedEffect(gyroSteerAxis) {
+        if (layout.gyroEnabled && latestStatus.phase == ConnectionPhase.CONNECTED) {
+            emitPacket()
+        }
     }
 
     Box(
