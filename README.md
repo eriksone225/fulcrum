@@ -2,6 +2,15 @@
 
 Open-source, ad-free Android-to-Windows virtual Xbox 360 and DualShock 4 controller with ultra-low-latency Wi-Fi and USB transport, gyro steering, CameraX QR pairing, and a full layout editor.
 
+## Downloads
+
+Prebuilt binaries for Windows and Android are published on the [GitHub Releases](https://github.com/eriksone225/fulcrum/releases/latest) page:
+
+| Platform | Artifact | Notes |
+| -------- | -------- | ----- |
+| **Windows PC Receiver** | `Fulcrum-v1.0.0-windows-x64.exe` | Standalone Windows 10/11 x64 executable (no `.NET` install needed; requires [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases)) |
+| **Android Controller** | `Fulcrum-v1.0.0-android.apk` | Sideloadable APK for Android 9+ (`minSdk 28`) |
+
 ## Features
 
 - **Virtual Xbox 360 & DualShock 4 Emulation**: Powered by ViGEmBus on Windows for native plug-and-play XInput and DirectInput support across up to 4 concurrent player slots.
