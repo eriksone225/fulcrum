@@ -96,7 +96,13 @@ fun LayoutLibraryScreen(
                             )
                         }
                         if (isActive) {
-                            Text("ACTIVE", color = RemotePadColors.Success, fontWeight = FontWeight.Bold, fontSize = RemotePadType.XsSize)
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(RemotePadSpace.Space2),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("ACTIVE", color = RemotePadColors.Success, fontWeight = FontWeight.Bold, fontSize = RemotePadType.XsSize)
+                                RpPrimaryButton("Play", onClick = { onActivateLayout(layout) })
+                            }
                         } else {
                             RpPrimaryButton("Use", onClick = { onActivateLayout(layout) })
                         }

@@ -43,6 +43,7 @@ import com.remotepad.core.layouts.ControlShape
 import com.remotepad.core.layouts.ControlType
 import com.remotepad.core.layouts.Layout
 import com.remotepad.core.layouts.LayoutControl
+import com.remotepad.core.layouts.LayoutPersistence
 import com.remotepad.design.RemotePadColors
 import com.remotepad.design.RemotePadRadius
 import com.remotepad.design.RemotePadSpace
@@ -130,18 +131,11 @@ fun LayoutEditorScreen(
                 selectedId = cid
             })
             RpPrimaryButton("Save", onClick = {
-                val saved = if (draft.category == "builtin") {
-                    val newId = "custom-" + UUID.randomUUID().toString().take(8)
-                    draft.copy(
-                        id = newId,
-                        name = if (draft.name == initialLayout.name) "${draft.name} (Custom)" else draft.name,
-                        category = "custom",
-                        isDefault = false,
-                        controls = draft.controls.map { it.copy(layoutId = newId) }
-                    )
-                } else {
-                    draft
-                }
+                val saved = LayoutPersistence.prepareForSave(
+                    draft = draft,
+                    originalName = initialLayout.name,
+                    makeDefault = true
+                )
                 onSave(saved)
             })
         }
@@ -194,7 +188,11 @@ fun LayoutEditorScreen(
                             .clickable { selectedId = ctrl.id }
                             .pointerInput(ctrl.id, canvasW, canvasH) {
                                 detectDragGestures(
-                                    onDragStart = { selectedId = ctrl.id },
+                                    onDragStart = {
+                                        undoStack.add(draft)
+                                        redoStack.clear()
+                                        selectedId = ctrl.id
+                                    },
                                     onDrag = { change, dragAmount ->
                                         change.consume()
                                         val dx = dragAmount.x / canvasW
@@ -202,13 +200,21 @@ fun LayoutEditorScreen(
                                         val nextControls = draft.controls.map { c ->
                                             if (c.id == ctrl.id) {
                                                 c.copy(
-                                                    xPct = snap((c.xPct + dx).coerceIn(0f, 0.92f)),
-                                                    yPct = snap((c.yPct + dy).coerceIn(0f, 0.90f))
+                                                    xPct = (c.xPct + dx).coerceIn(0f, (1f - c.widthPct).coerceAtLeast(0f)),
+                                                    yPct = (c.yPct + dy).coerceIn(0f, (1f - c.heightPct).coerceAtLeast(0f))
                                                 )
                                             } else c
                                         }
                                         draft = draft.copy(controls = nextControls)
                                         dirty = true
+                                    },
+                                    onDragEnd = {
+                                        val snappedControls = draft.controls.map { c ->
+                                            if (c.id == ctrl.id) {
+                                                c.copy(xPct = snap(c.xPct), yPct = snap(c.yPct))
+                                            } else c
+                                        }
+                                        draft = draft.copy(controls = snappedControls)
                                     }
                                 )
                             },
@@ -321,4 +327,4 @@ fun LayoutEditorScreen(
     }
 }
 
-private fun snap(value: Float): Float = (value * 50f).roundToInt() / 50f
+private fun snap(value: Float): Float = (value * 100f).roundToInt() / 100f

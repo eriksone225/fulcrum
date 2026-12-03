@@ -26,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.remotepad.core.layouts.DefaultPresets
 import com.remotepad.core.layouts.Layout
+import com.remotepad.core.layouts.LayoutPersistence
 import com.remotepad.core.layouts.LayoutShareCodec
 import com.remotepad.core.layouts.SavedHost
 import com.remotepad.core.network.DiscoveredHost
@@ -59,7 +60,7 @@ sealed interface ScreenRoute {
     data object UsbConnect : ScreenRoute
     data object Play : ScreenRoute
     data object Layouts : ScreenRoute
-    data class Editor(val layout: Layout) : ScreenRoute
+    data class Editor(val layout: Layout, val returnToPlay: Boolean = false) : ScreenRoute
     data class ShareImport(val shareLayout: Layout? = null, val importUrl: String? = null) : ScreenRoute
     data object AppSettingsRoute : ScreenRoute
 }
@@ -85,7 +86,13 @@ class MainActivity : ComponentActivity() {
                 val status by client.status.collectAsState()
 
                 var layouts by remember { mutableStateOf(db.getAllLayouts()) }
-                var activeLayout by remember { mutableStateOf(layouts.firstOrNull { it.isDefault } ?: DefaultPresets.xboxStandard()) }
+                var activeLayout by remember { mutableStateOf(LayoutPersistence.resolveActiveLayout(layouts)) }
+
+                fun activateAndPersistLayout(target: Layout) {
+                    db.setDefaultLayout(target.id)
+                    layouts = db.getAllLayouts()
+                    activeLayout = layouts.firstOrNull { it.id == target.id } ?: target.copy(isDefault = true)
+                }
                 var appSettings by remember { mutableStateOf(db.getSettings()) }
                 var recentHosts by remember { mutableStateOf(db.getRecentHosts()) }
                 var discoveredHosts by remember { mutableStateOf<List<DiscoveredHost>>(emptyList()) }
@@ -262,7 +269,7 @@ class MainActivity : ComponentActivity() {
                                 layouts = layouts,
                                 activeLayout = activeLayout,
                                 settings = appSettings,
-                                onSelectLayout = { activeLayout = it },
+                                onSelectLayout = { activateAndPersistLayout(it) },
                                 onRecenterGyro = { gyro.recenter() },
                                 onToggleHaptics = { enabled ->
                                     appSettings = appSettings.copy(hapticsEnabled = enabled)
@@ -270,7 +277,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onOpenEditor = {
                                     showQuickMenu = false
-                                    route = ScreenRoute.Editor(it)
+                                    route = ScreenRoute.Editor(it, returnToPlay = true)
                                 },
                                 onDisconnect = {
                                     showQuickMenu = false
@@ -286,7 +293,7 @@ class MainActivity : ComponentActivity() {
                         layouts = layouts,
                         activeLayoutId = activeLayout.id,
                         onActivateLayout = {
-                            activeLayout = it
+                            activateAndPersistLayout(it)
                             route = ScreenRoute.Play
                         },
                         onCreateNew = {
@@ -300,7 +307,7 @@ class MainActivity : ComponentActivity() {
                                 name = "${src.name} Copy",
                                 category = "custom",
                                 isDefault = false,
-                                controls = src.controls.mapIndexed { idx, c -> c.copy(id = "$newId-$idx", layoutId = newId) }
+                                controls = src.controls.mapIndexed { idx, c -> c.copy(id = "$newId-c$idx", layoutId = newId) }
                             )
                             db.saveLayout(copy)
                             layouts = db.getAllLayouts()
@@ -310,10 +317,14 @@ class MainActivity : ComponentActivity() {
                         onOpenImport = { route = ScreenRoute.ShareImport(shareLayout = null) },
                         onDeleteLayout = { target ->
                             db.deleteLayout(target.id)
-                            layouts = db.getAllLayouts()
-                            if (activeLayout.id == target.id) {
-                                activeLayout = layouts.firstOrNull() ?: DefaultPresets.xboxStandard()
+                            var refreshed = db.getAllLayouts()
+                            if (activeLayout.id == target.id || refreshed.none { it.isDefault }) {
+                                val fallback = LayoutPersistence.resolveActiveLayout(refreshed)
+                                db.setDefaultLayout(fallback.id)
+                                refreshed = db.getAllLayouts()
+                                activeLayout = LayoutPersistence.resolveActiveLayout(refreshed, fallback)
                             }
+                            layouts = refreshed
                         },
                         onBack = { route = ScreenRoute.Home }
                     )
@@ -321,22 +332,24 @@ class MainActivity : ComponentActivity() {
                     is ScreenRoute.Editor -> LayoutEditorScreen(
                         initialLayout = current.layout,
                         onSave = { saved ->
-                            db.saveLayout(saved)
+                            val toSave = saved.copy(isDefault = true)
+                            db.saveLayout(toSave)
                             layouts = db.getAllLayouts()
-                            activeLayout = saved
-                            route = ScreenRoute.Layouts
+                            activeLayout = layouts.firstOrNull { it.id == toSave.id } ?: toSave
+                            route = if (current.returnToPlay) ScreenRoute.Play else ScreenRoute.Layouts
                         },
-                        onCancel = { route = ScreenRoute.Layouts }
+                        onCancel = { route = if (current.returnToPlay) ScreenRoute.Play else ScreenRoute.Layouts }
                     )
 
                     is ScreenRoute.ShareImport -> ShareImportLayoutSheet(
                         layoutToShare = current.shareLayout,
                         initialImportUrl = current.importUrl,
                         onImportSaved = { decoded, url ->
-                            db.saveLayout(decoded)
-                            db.recordSharedHistory(decoded.id, "imported", url, LayoutShareCodec.payloadHash(url))
+                            val toSave = decoded.copy(isDefault = true)
+                            db.saveLayout(toSave)
+                            db.recordSharedHistory(toSave.id, "imported", url, LayoutShareCodec.payloadHash(url))
                             layouts = db.getAllLayouts()
-                            activeLayout = decoded
+                            activeLayout = layouts.firstOrNull { it.id == toSave.id } ?: toSave
                         },
                         onExportRecorded = { layout, url ->
                             db.recordSharedHistory(layout.id, "exported", url, LayoutShareCodec.payloadHash(url))

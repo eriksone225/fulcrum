@@ -106,8 +106,18 @@ fun GamepadPlayScreen(
         onPacketUpdate(buildPacket())
     }
 
-    // Stream at ~60Hz while connected so held buttons never hit the 250ms watchdog
-    // and tilt-only gyro steering updates continuously.
+    // Reset transient input state and stream at ~60Hz while connected so held buttons
+    // never hit the 250ms watchdog and tilt-only gyro steering updates continuously.
+    LaunchedEffect(layout.id) {
+        activeButtons.clear()
+        leftStickX = 0f
+        leftStickY = 0f
+        rightStickX = 0f
+        rightStickY = 0f
+        ltValue = 0
+        rtValue = 0
+    }
+
     LaunchedEffect(status.phase, layout.id) {
         while (isActive && latestStatus.phase == ConnectionPhase.CONNECTED) {
             emitPacket()

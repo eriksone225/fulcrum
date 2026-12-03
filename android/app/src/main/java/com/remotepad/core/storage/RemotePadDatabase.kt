@@ -11,6 +11,7 @@ import com.remotepad.core.layouts.ControlType
 import com.remotepad.core.layouts.DefaultPresets
 import com.remotepad.core.layouts.Layout
 import com.remotepad.core.layouts.LayoutControl
+import com.remotepad.core.layouts.LayoutPersistence
 import com.remotepad.core.layouts.SavedHost
 
 class RemotePadDatabase(context: Context) : SQLiteOpenHelper(context, "remotepad_android.db", null, 1) {
@@ -193,14 +194,38 @@ class RemotePadDatabase(context: Context) : SQLiteOpenHelper(context, "remotepad
     }
 
     fun saveLayout(layout: Layout) {
+        val normalized = LayoutPersistence.normalizeControls(layout)
         val db = writableDatabase
         db.beginTransaction()
         try {
-            if (layout.isDefault) {
+            if (normalized.isDefault) {
                 db.execSQL("UPDATE layouts SET is_default = 0 WHERE profile_id = ?", arrayOf(PROFILE_ID))
             }
-            db.delete("layouts", "id = ?", arrayOf(layout.id))
-            insertLayoutInternal(db, layout)
+            db.delete("layout_controls", "layout_id = ?", arrayOf(normalized.id))
+            db.delete("layouts", "id = ?", arrayOf(normalized.id))
+            insertLayoutInternal(db, normalized)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /** Persists [layoutId] as the sole active default layout across app restarts and sessions. */
+    fun setDefaultLayout(layoutId: String) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val exists = db.rawQuery(
+                "SELECT 1 FROM layouts WHERE id = ? AND profile_id = ? LIMIT 1",
+                arrayOf(layoutId, PROFILE_ID)
+            ).use { it.moveToFirst() }
+            if (exists) {
+                db.execSQL("UPDATE layouts SET is_default = 0 WHERE profile_id = ?", arrayOf(PROFILE_ID))
+                db.execSQL(
+                    "UPDATE layouts SET is_default = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND profile_id = ?",
+                    arrayOf(layoutId, PROFILE_ID)
+                )
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -304,7 +329,7 @@ class RemotePadDatabase(context: Context) : SQLiteOpenHelper(context, "remotepad
             put("schema_version", layout.schemaVersion)
             put("is_default", if (layout.isDefault) 1 else 0)
         }
-        db.insert("layouts", null, lcv)
+        db.insertOrThrow("layouts", null, lcv)
         layout.controls.forEach { c ->
             val ccv = ContentValues().apply {
                 put("id", c.id)
@@ -322,7 +347,7 @@ class RemotePadDatabase(context: Context) : SQLiteOpenHelper(context, "remotepad
                 put("label", c.label)
                 put("z_index", c.zIndex)
             }
-            db.insert("layout_controls", null, ccv)
+            db.insertOrThrow("layout_controls", null, ccv)
         }
     }
 

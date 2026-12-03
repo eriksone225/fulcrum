@@ -8,8 +8,8 @@ Prebuilt binaries for Windows and Android are published on the [GitHub Releases]
 
 | Platform | Artifact | Notes |
 | -------- | -------- | ----- |
-| **Windows PC Receiver** | `Fulcrum-v1.0.0-windows-x64.exe` | Standalone Windows 10/11 x64 executable (no `.NET` install needed; requires [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases)) |
-| **Android Controller** | `Fulcrum-v1.0.0-android.apk` | Sideloadable APK for Android 9+ (`minSdk 28`) |
+| **Windows PC Receiver** | `Fulcrum-v1.0.1-windows-x64.exe` | Standalone Windows 10/11 x64 executable (no `.NET` install needed; requires [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases)) |
+| **Android Controller** | `Fulcrum-v1.0.1-android.apk` | Sideloadable APK for Android 9+ (`minSdk 28`) |
 
 ## Features
 
