@@ -1,5 +1,6 @@
 package com.remotepad.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,10 @@ fun ManualConnectModal(
     var qrUri by remember { mutableStateOf("") }
     var showScanner by remember { mutableStateOf(false) }
     var errorText by remember(connectionError) { mutableStateOf(connectionError) }
+
+    BackHandler(enabled = showScanner) {
+        showScanner = false
+    }
 
     Column(
         modifier = Modifier

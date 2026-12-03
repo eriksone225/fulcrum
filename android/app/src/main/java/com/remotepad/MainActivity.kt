@@ -11,6 +11,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,7 @@ import com.remotepad.core.layouts.Layout
 import com.remotepad.core.layouts.LayoutPersistence
 import com.remotepad.core.layouts.LayoutShareCodec
 import com.remotepad.core.layouts.SavedHost
+import com.remotepad.core.navigation.NavigationStack
 import com.remotepad.core.network.DiscoveredHost
 import com.remotepad.core.network.LanDiscoveryClient
 import com.remotepad.core.network.PairUriParser
@@ -60,7 +62,7 @@ sealed interface ScreenRoute {
     data object UsbConnect : ScreenRoute
     data object Play : ScreenRoute
     data object Layouts : ScreenRoute
-    data class Editor(val layout: Layout, val returnToPlay: Boolean = false) : ScreenRoute
+    data class Editor(val layout: Layout) : ScreenRoute
     data class ShareImport(val shareLayout: Layout? = null, val importUrl: String? = null) : ScreenRoute
     data object AppSettingsRoute : ScreenRoute
 }
@@ -100,7 +102,35 @@ class MainActivity : ComponentActivity() {
                 var isConnecting by remember { mutableStateOf(false) }
                 var manualConnectError by remember { mutableStateOf<String?>(null) }
                 var showQuickMenu by remember { mutableStateOf(false) }
-                var route by remember { mutableStateOf<ScreenRoute>(ScreenRoute.Home) }
+                var backStack by remember { mutableStateOf<List<ScreenRoute>>(listOf(ScreenRoute.Home)) }
+                val route = backStack.last()
+
+                fun navigateTo(target: ScreenRoute) {
+                    backStack = NavigationStack.push(backStack, target)
+                }
+
+                fun navigateBack() {
+                    backStack = NavigationStack.pop(backStack)
+                }
+
+                fun replaceTop(target: ScreenRoute) {
+                    backStack = NavigationStack.replaceTop(backStack, target)
+                }
+
+                fun resetToHome() {
+                    backStack = NavigationStack.resetTo(ScreenRoute.Home)
+                }
+
+                BackHandler(enabled = showQuickMenu || NavigationStack.canPop(backStack)) {
+                    if (showQuickMenu) {
+                        showQuickMenu = false
+                    } else {
+                        if (route is ScreenRoute.ManualConnect) {
+                            manualConnectError = null
+                        }
+                        navigateBack()
+                    }
+                }
 
                 var steerAngleDeg by remember { mutableFloatStateOf(0f) }
                 var steerAxis by remember { mutableStateOf<Short>(0) }
@@ -110,15 +140,15 @@ class MainActivity : ComponentActivity() {
                     val uri = incomingUri ?: return@LaunchedEffect
                     when {
                         uri.startsWith("remotepad://layout/") -> {
-                            route = ScreenRoute.ShareImport(shareLayout = null, importUrl = uri)
+                            navigateTo(ScreenRoute.ShareImport(shareLayout = null, importUrl = uri))
                         }
                         uri.startsWith("remotepad://pair") -> {
                             PairUriParser.parse(uri).onSuccess { parsed ->
                                 manualConnectError = null
-                                route = ScreenRoute.ManualConnect(ip = parsed.ip, port = parsed.port, pin = parsed.pin)
+                                navigateTo(ScreenRoute.ManualConnect(ip = parsed.ip, port = parsed.port, pin = parsed.pin))
                             }.onFailure { err ->
                                 manualConnectError = err.message
-                                route = ScreenRoute.ManualConnect()
+                                navigateTo(ScreenRoute.ManualConnect())
                             }
                         }
                     }
@@ -189,13 +219,13 @@ class MainActivity : ComponentActivity() {
                         activeLayout = activeLayout,
                         onScanWifi = ::runWifiScan,
                         onSelectWifiHost = { name, ip, port ->
-                            route = ScreenRoute.ManualConnect(ip = ip, port = port, name = name)
+                            navigateTo(ScreenRoute.ManualConnect(ip = ip, port = port, name = name))
                         },
-                        onOpenManualConnect = { route = ScreenRoute.ManualConnect() },
-                        onOpenUsbConnect = { route = ScreenRoute.UsbConnect },
-                        onOpenPlay = { route = ScreenRoute.Play },
-                        onOpenLayouts = { route = ScreenRoute.Layouts },
-                        onOpenSettings = { route = ScreenRoute.AppSettingsRoute }
+                        onOpenManualConnect = { navigateTo(ScreenRoute.ManualConnect()) },
+                        onOpenUsbConnect = { navigateTo(ScreenRoute.UsbConnect) },
+                        onOpenPlay = { navigateTo(ScreenRoute.Play) },
+                        onOpenLayouts = { navigateTo(ScreenRoute.Layouts) },
+                        onOpenSettings = { navigateTo(ScreenRoute.AppSettingsRoute) }
                     )
 
                     is ScreenRoute.ManualConnect -> ManualConnectModal(
@@ -214,7 +244,7 @@ class MainActivity : ComponentActivity() {
                                 if (res.isSuccess) {
                                     db.upsertHost(SavedHost(ip, name, ip, port, 47902))
                                     recentHosts = db.getRecentHosts()
-                                    route = ScreenRoute.Play
+                                    replaceTop(ScreenRoute.Play)
                                 } else {
                                     manualConnectError = res.exceptionOrNull()?.message ?: "Pairing failed"
                                 }
@@ -222,7 +252,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onBack = {
                             manualConnectError = null
-                            route = ScreenRoute.Home
+                            navigateBack()
                         }
                     )
 
@@ -230,10 +260,10 @@ class MainActivity : ComponentActivity() {
                         onConnectUsb = { port, pin ->
                             scope.launch {
                                 val res = client.connect("127.0.0.1", port, pin, "USB Windows PC", "usb", appSettings.preferredSlot)
-                                route = if (res.isSuccess) ScreenRoute.Play else ScreenRoute.Home
+                                if (res.isSuccess) replaceTop(ScreenRoute.Play) else resetToHome()
                             }
                         },
-                        onBack = { route = ScreenRoute.Home }
+                        onBack = { navigateBack() }
                     )
 
                     ScreenRoute.Play -> {
@@ -249,7 +279,7 @@ class MainActivity : ComponentActivity() {
                                 onPacketUpdate = { client.sendInputFrame(it) },
                                 onOpenQuickMenu = { showQuickMenu = true },
                                 onRetryReconnect = { client.retryLast() },
-                                onBackHome = { route = ScreenRoute.Home }
+                                onBackHome = { resetToHome() }
                             )
                         } else {
                             GamepadPlayScreen(
@@ -260,7 +290,7 @@ class MainActivity : ComponentActivity() {
                                 onPacketUpdate = { client.sendInputFrame(it) },
                                 onOpenQuickMenu = { showQuickMenu = true },
                                 onRetryReconnect = { client.retryLast() },
-                                onBackHome = { route = ScreenRoute.Home }
+                                onBackHome = { resetToHome() }
                             )
                         }
 
@@ -277,12 +307,12 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onOpenEditor = {
                                     showQuickMenu = false
-                                    route = ScreenRoute.Editor(it, returnToPlay = true)
+                                    navigateTo(ScreenRoute.Editor(it))
                                 },
                                 onDisconnect = {
                                     showQuickMenu = false
                                     client.disconnect()
-                                    route = ScreenRoute.Home
+                                    resetToHome()
                                 },
                                 onClose = { showQuickMenu = false }
                             )
@@ -294,11 +324,11 @@ class MainActivity : ComponentActivity() {
                         activeLayoutId = activeLayout.id,
                         onActivateLayout = {
                             activateAndPersistLayout(it)
-                            route = ScreenRoute.Play
+                            navigateTo(ScreenRoute.Play)
                         },
                         onCreateNew = {
                             val newId = "custom-" + UUID.randomUUID().toString().take(8)
-                            route = ScreenRoute.Editor(Layout(id = newId, name = "My Custom Pad", category = "custom"))
+                            navigateTo(ScreenRoute.Editor(Layout(id = newId, name = "My Custom Pad", category = "custom")))
                         },
                         onDuplicateLayout = { src ->
                             val newId = "custom-" + UUID.randomUUID().toString().take(8)
@@ -312,9 +342,9 @@ class MainActivity : ComponentActivity() {
                             db.saveLayout(copy)
                             layouts = db.getAllLayouts()
                         },
-                        onEditLayout = { route = ScreenRoute.Editor(it) },
-                        onShareLayout = { route = ScreenRoute.ShareImport(shareLayout = it) },
-                        onOpenImport = { route = ScreenRoute.ShareImport(shareLayout = null) },
+                        onEditLayout = { navigateTo(ScreenRoute.Editor(it)) },
+                        onShareLayout = { navigateTo(ScreenRoute.ShareImport(shareLayout = it)) },
+                        onOpenImport = { navigateTo(ScreenRoute.ShareImport(shareLayout = null)) },
                         onDeleteLayout = { target ->
                             db.deleteLayout(target.id)
                             var refreshed = db.getAllLayouts()
@@ -326,7 +356,7 @@ class MainActivity : ComponentActivity() {
                             }
                             layouts = refreshed
                         },
-                        onBack = { route = ScreenRoute.Home }
+                        onBack = { navigateBack() }
                     )
 
                     is ScreenRoute.Editor -> LayoutEditorScreen(
@@ -336,9 +366,9 @@ class MainActivity : ComponentActivity() {
                             db.saveLayout(toSave)
                             layouts = db.getAllLayouts()
                             activeLayout = layouts.firstOrNull { it.id == toSave.id } ?: toSave
-                            route = if (current.returnToPlay) ScreenRoute.Play else ScreenRoute.Layouts
+                            navigateBack()
                         },
-                        onCancel = { route = if (current.returnToPlay) ScreenRoute.Play else ScreenRoute.Layouts }
+                        onCancel = { navigateBack() }
                     )
 
                     is ScreenRoute.ShareImport -> ShareImportLayoutSheet(
@@ -354,7 +384,7 @@ class MainActivity : ComponentActivity() {
                         onExportRecorded = { layout, url ->
                             db.recordSharedHistory(layout.id, "exported", url, LayoutShareCodec.payloadHash(url))
                         },
-                        onBack = { route = ScreenRoute.Layouts }
+                        onBack = { navigateBack() }
                     )
 
                     ScreenRoute.AppSettingsRoute -> SettingsScreen(
@@ -363,7 +393,7 @@ class MainActivity : ComponentActivity() {
                             appSettings = next
                             db.saveSettings(next)
                         },
-                        onBack = { route = ScreenRoute.Home }
+                        onBack = { navigateBack() }
                     )
                 }
             }

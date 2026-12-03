@@ -1,5 +1,6 @@
 package com.remotepad.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,6 +73,14 @@ fun LayoutEditorScreen(
     val redoStack = remember { mutableStateListOf<Layout>() }
     var dirty by remember { mutableStateOf(false) }
     var showDiscardConfirm by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = true) {
+        when {
+            showDiscardConfirm -> showDiscardConfirm = false
+            dirty -> showDiscardConfirm = true
+            else -> onCancel()
+        }
+    }
 
     fun pushEdit(next: Layout) {
         undoStack.add(draft)
