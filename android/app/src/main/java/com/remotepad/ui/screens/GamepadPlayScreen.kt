@@ -335,7 +335,7 @@ fun GamepadPlayScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = status.errorMessage ?: "Connection interrupted. Reconnecting...",
+                    text = status.errorMessage ?: "Signal dropped — holding neutral while reconnecting...",
                     color = RemotePadColors.Warning,
                     fontSize = RemotePadType.SmSize,
                     modifier = Modifier.weight(1f)

@@ -73,7 +73,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text("RemotePad", color = RemotePadColors.Text, fontSize = RemotePadType.XlSize, fontWeight = FontWeight.Bold)
+                Text("Fulcrum", color = RemotePadColors.Text, fontSize = RemotePadType.XlSize, fontWeight = FontWeight.Bold)
                 Text("Active layout: ${activeLayout.name}", color = RemotePadColors.TextMuted, fontSize = RemotePadType.XsSize)
             }
             RpStatusPill(status)
@@ -165,7 +165,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             CircularProgressIndicator(color = RemotePadColors.Accent, modifier = Modifier.height(20.dp))
-                            Text("Searching local Wi-Fi for RemotePad Windows hosts...", color = RemotePadColors.TextMuted)
+                            Text("Searching local Wi-Fi for Fulcrum Windows hosts...", color = RemotePadColors.TextMuted)
                         }
                     }
                 } else if (discoveredHosts.isEmpty() && recentHosts.isEmpty()) {
@@ -179,9 +179,9 @@ fun HomeScreen(
                                 .padding(RemotePadSpace.Space4)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(RemotePadSpace.Space2)) {
-                                Text("No Windows PCs found on Wi-Fi yet", color = RemotePadColors.Text, fontWeight = FontWeight.SemiBold)
+                                Text("No Windows PC found on Wi-Fi yet", color = RemotePadColors.Text, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "Start RemotePad PC Receiver on your Windows PC on the same Wi-Fi network, or tap QR / Manual IP.",
+                                    "Start Fulcrum Receiver on your Windows PC on the same network, or scan its QR code.",
                                     color = RemotePadColors.TextMuted,
                                     fontSize = RemotePadType.SmSize
                                 )
@@ -224,9 +224,9 @@ fun HomeScreen(
                     .padding(RemotePadSpace.Space4)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RemotePadSpace.Space3)) {
-                    Text("USB Wired Play (ADB Reverse)", color = RemotePadColors.Text, fontSize = RemotePadType.LgSize, fontWeight = FontWeight.SemiBold)
+                    Text("Wired USB Play (ADB Bridge)", color = RemotePadColors.Text, fontSize = RemotePadType.LgSize, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Connect your Android phone to Windows with a data USB cable and enable USB debugging. RemotePad Receiver automatically forwards port 47901.",
+                        "Connect your Android phone to Windows with a data USB cable and enable USB debugging. Fulcrum Receiver forwards port 47901 automatically.",
                         color = RemotePadColors.TextMuted,
                         fontSize = RemotePadType.SmSize
                     )

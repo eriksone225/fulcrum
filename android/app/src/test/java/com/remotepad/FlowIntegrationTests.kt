@@ -96,7 +96,7 @@ class FlowIntegrationTests {
         assertEquals(47901, ok.port)
         assertEquals("482910", ok.pin)
 
-        assertTrue(PairUriParser.parse("https://remotegamepad.com/?pin=123456").isFailure)
+        assertTrue(PairUriParser.parse("https://example.invalid/?pin=123456").isFailure)
         assertTrue(PairUriParser.parse("remotepad://pair?ip=192.168.1.42&port=80&pin=482910").isFailure)
         assertTrue(PairUriParser.parse("remotepad://pair?ip=192.168.1.42&port=47901&pin=12").isFailure)
     }

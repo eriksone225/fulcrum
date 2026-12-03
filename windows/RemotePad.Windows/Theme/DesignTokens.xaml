@@ -2,36 +2,36 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
-  <!-- Colors (1:1 with replica/design/tokens.json) -->
-  <Color x:Key="ColorBg">#0B0E14</Color>
-  <Color x:Key="ColorSurface">#141923</Color>
-  <Color x:Key="ColorSurfaceElevated">#1D2432</Color>
-  <Color x:Key="ColorBorder">#2A3346</Color>
-  <Color x:Key="ColorBorderInput">#64748B</Color>
-  <Color x:Key="ColorText">#F1F5F9</Color>
-  <Color x:Key="ColorTextMuted">#94A3B8</Color>
-  <Color x:Key="ColorAccent">#60A5FA</Color>
-  <Color x:Key="ColorOnAccent">#0B0E14</Color>
-  <Color x:Key="ColorDanger">#F87171</Color>
-  <Color x:Key="ColorOnDanger">#0B0E14</Color>
+  <!-- Colors (Fulcrum Arcade Violet palette, 1:1 with replica/design/tokens.json) -->
+  <Color x:Key="ColorBg">#0B0A14</Color>
+  <Color x:Key="ColorSurface">#141224</Color>
+  <Color x:Key="ColorSurfaceElevated">#1F1C34</Color>
+  <Color x:Key="ColorBorder">#2E2A4A</Color>
+  <Color x:Key="ColorBorderInput">#756E9E</Color>
+  <Color x:Key="ColorText">#F5F3FF</Color>
+  <Color x:Key="ColorTextMuted">#ACA6C8</Color>
+  <Color x:Key="ColorAccent">#A78BFA</Color>
+  <Color x:Key="ColorOnAccent">#0B0A14</Color>
+  <Color x:Key="ColorDanger">#FB7185</Color>
+  <Color x:Key="ColorOnDanger">#0B0A14</Color>
   <Color x:Key="ColorSuccess">#34D399</Color>
-  <Color x:Key="ColorOnSuccess">#0B0E14</Color>
+  <Color x:Key="ColorOnSuccess">#0B0A14</Color>
   <Color x:Key="ColorWarning">#FBBF24</Color>
-  <Color x:Key="ColorOnWarning">#0B0E14</Color>
-  <Color x:Key="ColorPadCanvas">#05070B</Color>
-  <Color x:Key="ColorPadControl">#1E2636</Color>
-  <Color x:Key="ColorPadControlActive">#334155</Color>
-  <Color x:Key="ColorPadStroke">#7C8EA6</Color>
+  <Color x:Key="ColorOnWarning">#0B0A14</Color>
+  <Color x:Key="ColorPadCanvas">#06050B</Color>
+  <Color x:Key="ColorPadControl">#1B1830</Color>
+  <Color x:Key="ColorPadControlActive">#312B54</Color>
+  <Color x:Key="ColorPadStroke">#8B82B8</Color>
   <Color x:Key="ColorQrBg">#FFFFFF</Color>
-  <Color x:Key="ColorQrFg">#0B0E14</Color>
+  <Color x:Key="ColorQrFg">#0B0A14</Color>
   <Color x:Key="ColorBtnA">#34D399</Color>
-  <Color x:Key="ColorBtnB">#F87171</Color>
+  <Color x:Key="ColorBtnB">#FB7185</Color>
   <Color x:Key="ColorBtnX">#60A5FA</Color>
   <Color x:Key="ColorBtnY">#FBBF24</Color>
-  <Color x:Key="ColorSlot1">#60A5FA</Color>
+  <Color x:Key="ColorSlot1">#A78BFA</Color>
   <Color x:Key="ColorSlot2">#34D399</Color>
   <Color x:Key="ColorSlot3">#FBBF24</Color>
-  <Color x:Key="ColorSlot4">#C084FC</Color>
+  <Color x:Key="ColorSlot4">#38BDF8</Color>
 
   <!-- Brushes -->
   <SolidColorBrush x:Key="BrushBg" Color="{StaticResource ColorBg}" />

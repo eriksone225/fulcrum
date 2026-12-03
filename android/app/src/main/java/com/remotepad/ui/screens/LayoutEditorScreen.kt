@@ -56,7 +56,7 @@ import com.remotepad.ui.components.parseSafeHexColor
 import java.util.UUID
 import kotlin.math.roundToInt
 
-private val SWATCH_HEXES = listOf("#60A5FA", "#34D399", "#F87171", "#FBBF24", "#C084FC", "#94A3B8")
+private val SWATCH_HEXES = listOf("#A78BFA", "#34D399", "#FB7185", "#FBBF24", "#38BDF8", "#ACA6C8")
 
 @Composable
 fun LayoutEditorScreen(

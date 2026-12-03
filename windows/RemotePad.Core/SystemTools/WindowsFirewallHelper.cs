@@ -6,7 +6,7 @@ public sealed record FirewallRuleResult(bool Allowed, bool RequiresElevation, st
 
 public static class WindowsFirewallHelper
 {
-    public const string RulePrefix = "RemotePad Receiver";
+    public const string RulePrefix = "Fulcrum Receiver";
 
     public static FirewallRuleResult CheckRules()
     {
@@ -16,7 +16,7 @@ public static class WindowsFirewallHelper
             var allowed = exit == 0 && output.Contains(RulePrefix, StringComparison.OrdinalIgnoreCase);
             return allowed
                 ? new FirewallRuleResult(true, false, "Windows Firewall inbound rules are active.")
-                : new FirewallRuleResult(false, false, "Inbound rule not found yet for RemotePad ports.");
+                : new FirewallRuleResult(false, false, "Inbound rule not found yet for Fulcrum ports.");
         }
         catch (Exception ex)
         {

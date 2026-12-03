@@ -123,7 +123,7 @@ fun ShareImportLayoutSheet(
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, shareUrl)
                         }
-                        context.startActivity(Intent.createChooser(intent, "Share RemotePad Layout"))
+                        context.startActivity(Intent.createChooser(intent, "Share Fulcrum Layout"))
                     }, modifier = Modifier.weight(1f))
                 }
             }

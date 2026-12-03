@@ -14,7 +14,7 @@ public sealed class TrayService : IDisposable
         Action onDisconnectAll,
         Action onQuit)
     {
-        _statusItem = new Forms.ToolStripMenuItem("RemotePad · 0 active") { Enabled = false };
+        _statusItem = new Forms.ToolStripMenuItem("Fulcrum · 0 active") { Enabled = false };
 
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(_statusItem);
@@ -28,7 +28,7 @@ public sealed class TrayService : IDisposable
         _notifyIcon = new Forms.NotifyIcon
         {
             Icon = SystemIcons.Application,
-            Text = "RemotePad PC Receiver",
+            Text = "Fulcrum PC Receiver",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -38,8 +38,8 @@ public sealed class TrayService : IDisposable
     public void UpdateActiveCount(int activeCount, bool driverReady)
     {
         var suffix = driverReady ? "Ready" : "Driver Missing";
-        _statusItem.Text = $"RemotePad · {activeCount} active ({suffix})";
-        _notifyIcon.Text = $"RemotePad · {activeCount}/4 slots";
+        _statusItem.Text = $"Fulcrum · {activeCount} active ({suffix})";
+        _notifyIcon.Text = $"Fulcrum · {activeCount}/4 slots";
     }
 
     public void Dispose()

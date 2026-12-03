@@ -57,8 +57,8 @@ fun ManualConnectModal(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(RemotePadSpace.Space3)
     ) {
-        Text("Manual Connect & QR Scanner (S02)", color = RemotePadColors.Text, fontSize = RemotePadType.XlSize, fontWeight = FontWeight.Bold)
-        Text("Scan the QR code on RemotePad PC Receiver, enter IP and 6-digit PIN, or paste a remotepad://pair link.", color = RemotePadColors.TextMuted, fontSize = RemotePadType.SmSize)
+        Text("Connect by QR or IP (S02)", color = RemotePadColors.Text, fontSize = RemotePadType.XlSize, fontWeight = FontWeight.Bold)
+        Text("Point at the QR code in Fulcrum Receiver, or enter the IP and 6-digit PIN.", color = RemotePadColors.TextMuted, fontSize = RemotePadType.SmSize)
 
         RpPrimaryButton(
             text = if (showScanner) "Close Camera Scanner" else "Scan PC QR Code",

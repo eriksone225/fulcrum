@@ -1,0 +1,7 @@
+{
+  "name": "Fulcrum",
+  "accent": "#A78BFA",
+  "avoid": ["Remote Gamepad", "SmartFusionLabs"],
+  "domains": ["remotegamepad.com", "smartfusionlabs.com"],
+  "colors": ["#bb1614"]
+}

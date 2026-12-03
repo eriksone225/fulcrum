@@ -1,35 +1,35 @@
-/* Design tokens for RemotePad (1:1 with tokens.json). Do not use raw hex in components. */
+/* Design tokens for Fulcrum (Arcade Violet palette, 1:1 with tokens.json). */
 :root {
   /* Color roles */
-  --color-bg: #0B0E14;
-  --color-surface: #141923;
-  --color-surface-elevated: #1D2432;
-  --color-border: #2A3346;
-  --color-border-input: #64748B;
-  --color-text: #F1F5F9;
-  --color-text-muted: #94A3B8;
-  --color-accent: #60A5FA;
-  --color-on-accent: #0B0E14;
-  --color-danger: #F87171;
-  --color-on-danger: #0B0E14;
+  --color-bg: #0B0A14;
+  --color-surface: #141224;
+  --color-surface-elevated: #1F1C34;
+  --color-border: #2E2A4A;
+  --color-border-input: #756E9E;
+  --color-text: #F5F3FF;
+  --color-text-muted: #ACA6C8;
+  --color-accent: #A78BFA;
+  --color-on-accent: #0B0A14;
+  --color-danger: #FB7185;
+  --color-on-danger: #0B0A14;
   --color-success: #34D399;
-  --color-on-success: #0B0E14;
+  --color-on-success: #0B0A14;
   --color-warning: #FBBF24;
-  --color-on-warning: #0B0E14;
-  --color-pad-canvas: #05070B;
-  --color-pad-control: #1E2636;
-  --color-pad-control-active: #334155;
-  --color-pad-stroke: #7C8EA6;
+  --color-on-warning: #0B0A14;
+  --color-pad-canvas: #06050B;
+  --color-pad-control: #1B1830;
+  --color-pad-control-active: #312B54;
+  --color-pad-stroke: #8B82B8;
   --color-qr-bg: #FFFFFF;
-  --color-qr-fg: #0B0E14;
+  --color-qr-fg: #0B0A14;
   --color-btn-a: #34D399;
-  --color-btn-b: #F87171;
+  --color-btn-b: #FB7185;
   --color-btn-x: #60A5FA;
   --color-btn-y: #FBBF24;
-  --color-slot-1: #60A5FA;
+  --color-slot-1: #A78BFA;
   --color-slot-2: #34D399;
   --color-slot-3: #FBBF24;
-  --color-slot-4: #C084FC;
+  --color-slot-4: #38BDF8;
 
   /* Typography */
   --font-sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;

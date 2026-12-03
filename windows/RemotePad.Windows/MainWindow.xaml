@@ -1,7 +1,7 @@
 <Window x:Class="RemotePad.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="RemotePad PC Receiver"
+        Title="Fulcrum PC Receiver"
         Width="1060" Height="700"
         MinWidth="{StaticResource DesktopMinWidth}"
         MinHeight="{StaticResource DesktopMinHeight}"
@@ -23,7 +23,7 @@
             Padding="{StaticResource PaddingCard}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,24">
-          <TextBlock Text="RemotePad" FontSize="{StaticResource TypeXlSize}" FontWeight="Bold" Foreground="{StaticResource BrushText}" />
+          <TextBlock Text="Fulcrum" FontSize="{StaticResource TypeXlSize}" FontWeight="Bold" Foreground="{StaticResource BrushText}" />
           <TextBlock Text="Windows Virtual Controller Host" FontSize="{StaticResource TypeXsSize}" Foreground="{StaticResource BrushTextMuted}" Margin="0,4,0,0" />
         </StackPanel>
 
