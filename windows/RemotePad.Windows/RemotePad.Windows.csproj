@@ -8,7 +8,11 @@
     <Nullable>enable</Nullable>
     <RootNamespace>RemotePad.Windows</RootNamespace>
     <AssemblyName>RemotePad.Windows</AssemblyName>
+    <ApplicationIcon>Assets\fulcrum.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\fulcrum.ico" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>

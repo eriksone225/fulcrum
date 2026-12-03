@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Fulcrum app icon">
+  <rect width="1024" height="1024" rx="225" fill="#0B0A14"/>
+  <circle cx="512" cy="512" r="399" fill="#141224"/>
+  <rect x="10" y="10" width="1004" height="1004" rx="215" fill="none" stroke="#2E2A4A" stroke-width="20"/>
+  <!-- Balanced rocker bar -->
+  <rect x="184" y="297" width="656" height="113" rx="56.5" fill="#F5F3FF"/>
+  <!-- Fulcrum triangle -->
+  <polygon points="512,492 307,788 717,788" fill="#A78BFA"/>
+</svg>

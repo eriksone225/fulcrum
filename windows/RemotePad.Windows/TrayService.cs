@@ -7,6 +7,7 @@ public sealed class TrayService : IDisposable
 {
     private readonly Forms.NotifyIcon _notifyIcon;
     private readonly Forms.ToolStripMenuItem _statusItem;
+    private readonly Icon? _customIcon;
 
     public TrayService(
         Action onOpenDashboard,
@@ -25,14 +26,32 @@ public sealed class TrayService : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quit Receiver", null, (_, _) => onQuit());
 
+        _customIcon = LoadAppIcon();
         _notifyIcon = new Forms.NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _customIcon ?? SystemIcons.Application,
             Text = "Fulcrum PC Receiver",
             ContextMenuStrip = menu,
             Visible = true
         };
         _notifyIcon.DoubleClick += (_, _) => onOpenDashboard();
+    }
+
+    private static Icon? LoadAppIcon()
+    {
+        try
+        {
+            var info = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/fulcrum.ico"));
+            if (info?.Stream != null)
+            {
+                return new Icon(info.Stream);
+            }
+        }
+        catch
+        {
+            // Fall back to default application icon if resource stream is unavailable.
+        }
+        return null;
     }
 
     public void UpdateActiveCount(int activeCount, bool driverReady)
@@ -46,5 +65,6 @@ public sealed class TrayService : IDisposable
     {
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
+        _customIcon?.Dispose();
     }
 }
